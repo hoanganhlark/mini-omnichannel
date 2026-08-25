@@ -3,7 +3,7 @@ package com.omnichannel.stock.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnichannel.stock.entity.OutboxEvent;
-import com.omnichannel.stock.event.EventEnvelope;
+import com.omnichannel.common.kafka.EventEnvelope;
 import com.omnichannel.stock.event.OutboxRelay;
 import com.omnichannel.stock.repository.OutboxEventRepository;
 import org.springframework.beans.factory.ObjectProvider;

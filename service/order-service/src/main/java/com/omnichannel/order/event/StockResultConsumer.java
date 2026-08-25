@@ -1,6 +1,8 @@
 package com.omnichannel.order.event;
 
-import com.omnichannel.order.config.CorrelationIdContext;
+import com.omnichannel.common.kafka.EventEnvelope;
+import com.omnichannel.common.web.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdFilter;
 import com.omnichannel.order.service.OrderService;
 import org.slf4j.MDC;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -18,7 +20,7 @@ public class StockResultConsumer {
     @KafkaListener(topics = "${app.kafka.topics.stock-events}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
         CorrelationIdContext.set(event.correlationId());
-        MDC.put("correlationId", event.correlationId().toString());
+        MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId().toString());
         try {
             if (StockEventType.STOCK_RESERVED.equals(event.eventType())) {
                 orderService.confirmFromEvent(event.eventId(), event.eventType(), event.orderNumber());
@@ -32,7 +34,7 @@ public class StockResultConsumer {
                 orderService.completeCancellationFromEvent(event.eventId(), event.eventType(), event.orderNumber());
             }
         } finally {
-            MDC.remove("correlationId");
+            MDC.remove(CorrelationIdFilter.MDC_KEY);
             CorrelationIdContext.clear();
         }
     }

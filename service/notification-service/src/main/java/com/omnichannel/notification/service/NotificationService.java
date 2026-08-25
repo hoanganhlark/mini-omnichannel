@@ -1,6 +1,6 @@
 package com.omnichannel.notification.service;
 
-import com.omnichannel.notification.config.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdContext;
 import com.omnichannel.notification.dto.CreateNotificationRequest;
 import com.omnichannel.notification.dto.NotificationResponse;
 import com.omnichannel.notification.entity.Notification;

@@ -1,6 +1,6 @@
 package com.omnichannel.order.event;
 
-import com.omnichannel.order.config.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdContext;
 import com.omnichannel.order.dto.OrderItemResponse;
 import com.omnichannel.order.dto.OrderResponse;
 import com.omnichannel.order.service.OutboxService;

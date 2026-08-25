@@ -18,7 +18,7 @@ spring:
       properties:
         spring.json.trusted.packages: com.omnichannel.*
         spring.json.use.type.headers: false
-        spring.json.value.default.type: com.omnichannel.order.event.EventEnvelope
+        spring.json.value.default.type: com.omnichannel.common.kafka.EventEnvelope
   security:
     oauth2:
       resourceserver:

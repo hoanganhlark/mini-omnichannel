@@ -1,4 +1,4 @@
-package com.omnichannel.notification.config;
+package com.omnichannel.common.web;
 
 import java.util.UUID;
 

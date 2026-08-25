@@ -1,6 +1,8 @@
 package com.omnichannel.notification.event;
 
-import com.omnichannel.notification.config.CorrelationIdContext;
+import com.omnichannel.common.kafka.EventEnvelope;
+import com.omnichannel.common.web.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdFilter;
 import com.omnichannel.notification.dto.CreateNotificationRequest;
 import com.omnichannel.notification.entity.NotificationType;
 import com.omnichannel.notification.service.NotificationService;
@@ -28,7 +30,7 @@ public class OrderResultNotificationConsumer {
     @KafkaListener(topics = "${app.kafka.topics.order-events}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
         CorrelationIdContext.set(event.correlationId());
-        MDC.put("correlationId", event.correlationId().toString());
+        MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId().toString());
         try {
             if (OrderEventType.ORDER_CONFIRMED.equals(event.eventType())) {
                 createNotification(event, NotificationType.ORDER_CONFIRMED, CONFIRMED_MESSAGE);
@@ -42,7 +44,7 @@ public class OrderResultNotificationConsumer {
                 createNotification(event, NotificationType.ORDER_CANCELLED, CANCELLED_MESSAGE);
             }
         } finally {
-            MDC.remove("correlationId");
+            MDC.remove(CorrelationIdFilter.MDC_KEY);
             CorrelationIdContext.clear();
         }
     }

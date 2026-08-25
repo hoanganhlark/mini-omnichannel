@@ -5,7 +5,7 @@ import com.omnichannel.order.dto.OrderResponse;
 import com.omnichannel.order.entity.Order;
 import com.omnichannel.order.entity.OrderItem;
 import com.omnichannel.order.entity.OrderStatus;
-import com.omnichannel.order.config.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdContext;
 import com.omnichannel.order.entity.ProcessedEvent;
 import com.omnichannel.order.event.OrderEventPublisher;
 import com.omnichannel.order.exception.InvalidOrderStateException;

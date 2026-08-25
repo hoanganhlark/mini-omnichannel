@@ -2,6 +2,7 @@ package com.omnichannel.stock.event;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omnichannel.common.kafka.EventEnvelope;
 import com.omnichannel.stock.entity.OutboxEvent;
 import com.omnichannel.stock.repository.OutboxEventRepository;
 import org.slf4j.Logger;

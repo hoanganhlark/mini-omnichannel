@@ -1,6 +1,8 @@
 package com.omnichannel.stock.event;
 
-import com.omnichannel.stock.config.CorrelationIdContext;
+import com.omnichannel.common.kafka.EventEnvelope;
+import com.omnichannel.common.web.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdFilter;
 import com.omnichannel.stock.service.ReserveOrderResult;
 import com.omnichannel.stock.service.StockService;
 import io.micrometer.core.instrument.Counter;
@@ -47,7 +49,7 @@ public class OrderCreatedConsumer {
         }
 
         CorrelationIdContext.set(event.correlationId());
-        MDC.put("correlationId", event.correlationId().toString());
+        MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId().toString());
         try {
             LOGGER.info(
                     "service={} operation=consume-order-event result=started correlationId={} eventId={} orderNumber={} eventType={}",
@@ -84,7 +86,7 @@ public class OrderCreatedConsumer {
                 stockReservationFailedCounter.increment();
             }
         } finally {
-            MDC.remove("correlationId");
+            MDC.remove(CorrelationIdFilter.MDC_KEY);
             CorrelationIdContext.clear();
         }
     }

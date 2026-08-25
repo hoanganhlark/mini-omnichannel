@@ -1,4 +1,4 @@
-package com.omnichannel.stock.event;
+package com.omnichannel.common.kafka;
 
 import java.time.Instant;
 import java.util.Map;

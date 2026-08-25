@@ -3,7 +3,7 @@ package com.omnichannel.stock.service;
 import com.omnichannel.stock.dto.CreateStockRequest;
 import com.omnichannel.stock.dto.StockResponse;
 import com.omnichannel.stock.dto.StockQuantityRequest;
-import com.omnichannel.stock.config.CorrelationIdContext;
+import com.omnichannel.common.web.CorrelationIdContext;
 import com.omnichannel.stock.entity.ProcessedEvent;
 import com.omnichannel.stock.entity.ProductStock;
 import com.omnichannel.stock.event.OrderCreatedItem;

@@ -7,6 +7,10 @@
         <option value="$PROJECT_DIR$/service/order-service/pom.xml" />
         <option value="$PROJECT_DIR$/service/stock-service/pom.xml" />
         <option value="$PROJECT_DIR$/service/notification-service/pom.xml" />
+        <option value="$PROJECT_DIR$/service/common-kafka/pom.xml" />
+        <option value="$PROJECT_DIR$/service/common-web/pom.xml" />
+        <option value="$PROJECT_DIR$/service/common-security/pom.xml" />
+        <option value="$PROJECT_DIR$/service/pom.xml" />
       </list>
     </option>
   </component>
