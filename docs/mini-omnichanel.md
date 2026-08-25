@@ -1025,9 +1025,9 @@ Run one PostgreSQL container locally.
 Create logically separated databases:
 
 ```text
-order_db
-stock_db
-notification_db
+sc-order
+sc-stock
+sc-notification
 ```
 
 All services may share one PostgreSQL server.
@@ -2807,9 +2807,9 @@ Only application workloads should access database port.
 Create logically separated databases or schemas:
 
 ```text
-order_db
-stock_db
-notification_db
+sc-order
+sc-stock
+sc-notification
 ```
 
 For this practice project, one RDS instance is enough.
