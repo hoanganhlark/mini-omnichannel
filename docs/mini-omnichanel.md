@@ -1,4 +1,172 @@
+﻿<a id="top"></a>
+
 # Mini Omnichannel — Detailed Implementation Tickets
+
+## Table of Contents
+
+- [0. Project Goal](#0-project-goal)
+- [1. System Scope](#1-system-scope)
+- [2. Repository Structure](#2-repository-structure)
+- [PHASE 1 — Basic Spring Boot Services](#phase-1-basic-spring-boot-services)
+  - [TICKET 1.1 — Bootstrap Applications](#ticket-11-bootstrap-applications)
+- [PHASE 2 — Stock Service](#phase-2-stock-service)
+  - [TICKET 2.1 — Product Stock Entity](#ticket-21-product-stock-entity)
+  - [TICKET 2.2 — Create Stock API](#ticket-22-create-stock-api)
+  - [TICKET 2.3 — Get Stock API](#ticket-23-get-stock-api)
+  - [TICKET 2.4 — Reserve Stock](#ticket-24-reserve-stock)
+  - [TICKET 2.5 — Release Stock](#ticket-25-release-stock)
+- [PHASE 3 — Order Service](#phase-3-order-service)
+  - [TICKET 3.1 — Order Entities](#ticket-31-order-entities)
+  - [TICKET 3.2 — Create Order](#ticket-32-create-order)
+  - [TICKET 3.3 — Get Order](#ticket-33-get-order)
+  - [TICKET 3.4 — Basic Order State Validation](#ticket-34-basic-order-state-validation)
+- [PHASE 4 — Notification Service](#phase-4-notification-service)
+  - [TICKET 4.1 — Notification Entity](#ticket-41-notification-entity)
+  - [TICKET 4.2 — Notification Query API](#ticket-42-notification-query-api)
+- [PHASE 5 — Database Migration](#phase-5-database-migration)
+  - [TICKET 5.1 — Add Flyway](#ticket-51-add-flyway)
+- [PHASE 6 — Local Infrastructure](#phase-6-local-infrastructure)
+  - [TICKET 6.1 — PostgreSQL Docker](#ticket-61-postgresql-docker)
+  - [TICKET 6.2 — Docker Compose Base Infrastructure](#ticket-62-docker-compose-base-infrastructure)
+- [PHASE 7 — Kafka](#phase-7-kafka)
+  - [TICKET 7.1 — Configure Kafka](#ticket-71-configure-kafka)
+  - [TICKET 7.2 — Define Event Envelope](#ticket-72-define-event-envelope)
+  - [TICKET 7.3 — OrderCreated Event](#ticket-73-ordercreated-event)
+  - [TICKET 7.4 — Stock Consumer](#ticket-74-stock-consumer)
+  - [TICKET 7.5 — StockReserved Event](#ticket-75-stockreserved-event)
+  - [TICKET 7.6 — StockReservationFailed Event](#ticket-76-stockreservationfailed-event)
+  - [TICKET 7.7 — Order Result Consumers](#ticket-77-order-result-consumers)
+  - [TICKET 7.8 — Notification Consumer](#ticket-78-notification-consumer)
+- [PHASE 8 — Kafka Topics](#phase-8-kafka-topics)
+- [PHASE 9 — Partitioning](#phase-9-partitioning)
+  - [TICKET 9.1 — Configure Multiple Partitions](#ticket-91-configure-multiple-partitions)
+  - [TICKET 9.2 — Consumer Group Experiment](#ticket-92-consumer-group-experiment)
+- [PHASE 10 — Idempotency](#phase-10-idempotency)
+  - [TICKET 10.1 — Processed Events Table](#ticket-101-processed-events-table)
+  - [TICKET 10.2 — Idempotent Stock Reservation](#ticket-102-idempotent-stock-reservation)
+  - [TICKET 10.3 — Idempotent Notification](#ticket-103-idempotent-notification)
+- [PHASE 11 — Kafka Retry](#phase-11-kafka-retry)
+  - [TICKET 11.1 — Add Retry Policy](#ticket-111-add-retry-policy)
+  - [TICKET 11.2 — Exception Classification](#ticket-112-exception-classification)
+- [PHASE 12 — Dead Letter Topic](#phase-12-dead-letter-topic)
+  - [TICKET 12.1 — DLT](#ticket-121-dlt)
+  - [TICKET 12.2 — Manual DLT Test](#ticket-122-manual-dlt-test)
+- [PHASE 13 — Cancellation Saga](#phase-13-cancellation-saga)
+  - [TICKET 13.1 — Cancel Order API](#ticket-131-cancel-order-api)
+  - [TICKET 13.2 — Release Stock](#ticket-132-release-stock)
+  - [TICKET 13.3 — Complete Cancellation](#ticket-133-complete-cancellation)
+  - [TICKET 13.4 — Cancellation Idempotency](#ticket-134-cancellation-idempotency)
+- [PHASE 14 — Redis](#phase-14-redis)
+  - [TICKET 14.1 — Add Redis](#ticket-141-add-redis)
+  - [TICKET 14.2 — Cache Stock Query](#ticket-142-cache-stock-query)
+  - [TICKET 14.3 — Cache Invalidation](#ticket-143-cache-invalidation)
+- [PHASE 15 — Spring Security](#phase-15-spring-security)
+  - [TICKET 15.1 — JWT Authentication](#ticket-151-jwt-authentication)
+  - [TICKET 15.2 — Authorization](#ticket-152-authorization)
+- [PHASE 16 — Observability](#phase-16-observability)
+  - [TICKET 16.1 — Correlation ID](#ticket-161-correlation-id)
+  - [TICKET 16.2 — Logging](#ticket-162-logging)
+  - [TICKET 16.3 — Actuator](#ticket-163-actuator)
+  - [TICKET 16.4 — Custom Metrics](#ticket-164-custom-metrics)
+- [PHASE 17 — Unit Testing](#phase-17-unit-testing)
+  - [TICKET 17.1 — Order Service Tests](#ticket-171-order-service-tests)
+  - [TICKET 17.2 — Stock Service Tests](#ticket-172-stock-service-tests)
+  - [TICKET 17.3 — Notification Tests](#ticket-173-notification-tests)
+- [PHASE 18 — Integration Testing](#phase-18-integration-testing)
+  - [TICKET 18.1 — PostgreSQL Testcontainer](#ticket-181-postgresql-testcontainer)
+  - [TICKET 18.2 — Kafka Integration Test](#ticket-182-kafka-integration-test)
+  - [TICKET 18.3 — Redis Integration Test](#ticket-183-redis-integration-test)
+- [PHASE 19 — Dockerize Applications](#phase-19-dockerize-applications)
+  - [TICKET 19.1 — Dockerfile](#ticket-191-dockerfile)
+  - [TICKET 19.2 — Full Local Docker Compose](#ticket-192-full-local-docker-compose)
+  - [TICKET 19.3 — Local End-to-End Test](#ticket-193-local-end-to-end-test)
+- [PHASE 20 — Kubernetes Locally](#phase-20-kubernetes-locally)
+  - [TICKET 20.1 — Kubernetes Manifests](#ticket-201-kubernetes-manifests)
+  - [TICKET 20.2 — Health Probes](#ticket-202-health-probes)
+  - [TICKET 20.3 — Resources](#ticket-203-resources)
+- [PHASE 21 — Helm](#phase-21-helm)
+  - [TICKET 21.1 — Create Application Helm Chart](#ticket-211-create-application-helm-chart)
+  - [TICKET 21.2 — Environment Values](#ticket-212-environment-values)
+- [PHASE 22 — AWS Terraform Foundation](#phase-22-aws-terraform-foundation)
+  - [TICKET 22.1 — Terraform Bootstrap](#ticket-221-terraform-bootstrap)
+  - [TICKET 22.2 — Terraform Variables](#ticket-222-terraform-variables)
+- [PHASE 23 — AWS Networking](#phase-23-aws-networking)
+  - [TICKET 23.1 — VPC](#ticket-231-vpc)
+  - [TICKET 23.2 — Subnets](#ticket-232-subnets)
+  - [TICKET 23.3 — Internet Gateway](#ticket-233-internet-gateway)
+  - [TICKET 23.4 — NAT Strategy](#ticket-234-nat-strategy)
+  - [TICKET 23.5 — Security Groups](#ticket-235-security-groups)
+- [PHASE 24 — ECR](#phase-24-ecr)
+  - [TICKET 24.1 — Create Repositories](#ticket-241-create-repositories)
+  - [TICKET 24.2 — Push Images](#ticket-242-push-images)
+- [PHASE 25 — EKS](#phase-25-eks)
+  - [TICKET 25.1 — Create EKS Cluster](#ticket-251-create-eks-cluster)
+  - [TICKET 25.2 — Worker Nodes](#ticket-252-worker-nodes)
+  - [TICKET 25.3 — Configure kubectl](#ticket-253-configure-kubectl)
+  - [TICKET 25.4 — Create Namespace](#ticket-254-create-namespace)
+- [PHASE 26 — RDS PostgreSQL](#phase-26-rds-postgresql)
+  - [TICKET 26.1 — Create RDS](#ticket-261-create-rds)
+  - [TICKET 26.2 — Private Database](#ticket-262-private-database)
+  - [TICKET 26.3 — Service Databases](#ticket-263-service-databases)
+  - [TICKET 26.4 — Kubernetes DB Configuration](#ticket-264-kubernetes-db-configuration)
+- [PHASE 27 — Amazon MSK](#phase-27-amazon-msk)
+  - [TICKET 27.1 — Create MSK](#ticket-271-create-msk)
+  - [TICKET 27.2 — Replace Local Kafka Configuration](#ticket-272-replace-local-kafka-configuration)
+  - [TICKET 27.3 — Verify Kafka Flow in AWS](#ticket-273-verify-kafka-flow-in-aws)
+- [PHASE 28 — ElastiCache](#phase-28-elasticache)
+  - [TICKET 28.1 — Create Redis](#ticket-281-create-redis)
+  - [TICKET 28.2 — Replace Local Redis Configuration](#ticket-282-replace-local-redis-configuration)
+- [PHASE 29 — Deploy Applications to EKS](#phase-29-deploy-applications-to-eks)
+  - [TICKET 29.1 — Order Service Deployment](#ticket-291-order-service-deployment)
+  - [TICKET 29.2 — Stock Service Deployment](#ticket-292-stock-service-deployment)
+  - [TICKET 29.3 — Notification Service Deployment](#ticket-293-notification-service-deployment)
+- [PHASE 30 — AWS External Access](#phase-30-aws-external-access)
+  - [TICKET 30.1 — Kubernetes Ingress / AWS Load Balancer](#ticket-301-kubernetes-ingress-aws-load-balancer)
+  - [TICKET 30.2 — Test Public Endpoint](#ticket-302-test-public-endpoint)
+- [PHASE 31 — CloudWatch](#phase-31-cloudwatch)
+  - [TICKET 31.1 — Container Logs](#ticket-311-container-logs)
+  - [TICKET 31.2 — Troubleshooting Exercise](#ticket-312-troubleshooting-exercise)
+- [PHASE 32 — AWS End-to-End Scenario](#phase-32-aws-end-to-end-scenario)
+  - [TICKET 32.1 — Successful Order](#ticket-321-successful-order)
+  - [TICKET 32.2 — Failed Order](#ticket-322-failed-order)
+  - [TICKET 32.3 — Duplicate Event](#ticket-323-duplicate-event)
+  - [TICKET 32.4 — Retry / DLT](#ticket-324-retry-dlt)
+- [PHASE 33 — Destroy AWS Environment](#phase-33-destroy-aws-environment)
+  - [TICKET 33.1 — Destroy](#ticket-331-destroy)
+- [PHASE 34 — Camunda 8 Local](#phase-34-camunda-8-local)
+  - [TICKET 34.1 — Run Camunda Locally](#ticket-341-run-camunda-locally)
+  - [TICKET 34.2 — Create BPMN](#ticket-342-create-bpmn)
+- [PHASE 35 — Camunda Workers](#phase-35-camunda-workers)
+  - [TICKET 35.1 — Reserve Stock Worker](#ticket-351-reserve-stock-worker)
+  - [TICKET 35.2 — Confirm Order Worker](#ticket-352-confirm-order-worker)
+  - [TICKET 35.3 — Reject Order Worker](#ticket-353-reject-order-worker)
+  - [TICKET 35.4 — Notification Worker](#ticket-354-notification-worker)
+- [PHASE 36 — Camunda Retry](#phase-36-camunda-retry)
+  - [TICKET 36.1 — Simulated Technical Failure](#ticket-361-simulated-technical-failure)
+  - [TICKET 36.2 — Incident](#ticket-362-incident)
+- [PHASE 37 — Compensation](#phase-37-compensation)
+  - [TICKET 37.1 — Compensation Scenario](#ticket-371-compensation-scenario)
+  - [TICKET 37.2 — Idempotent Compensation](#ticket-372-idempotent-compensation)
+- [PHASE 38 — Optional Camunda on AWS](#phase-38-optional-camunda-on-aws)
+  - [TICKET 38.1 — Camunda Helm Deployment](#ticket-381-camunda-helm-deployment)
+  - [TICKET 38.2 — Connect Spring Boot Workers](#ticket-382-connect-spring-boot-workers)
+- [PHASE 39 — Interview Review](#phase-39-interview-review)
+  - [TICKET 39.1 — Explain Order Flow](#ticket-391-explain-order-flow)
+  - [TICKET 39.2 — Explain Kafka](#ticket-392-explain-kafka)
+  - [TICKET 39.3 — Explain Transactions](#ticket-393-explain-transactions)
+  - [TICKET 39.4 — Explain Redis](#ticket-394-explain-redis)
+  - [TICKET 39.5 — Explain Kubernetes](#ticket-395-explain-kubernetes)
+  - [TICKET 39.6 — Explain AWS Architecture](#ticket-396-explain-aws-architecture)
+  - [TICKET 39.7 — Explain Camunda Migration](#ticket-397-explain-camunda-migration)
+- [Final Definition of Done](#final-definition-of-done)
+- [Scope Guardrails](#scope-guardrails)
+- [Recommended Fast Implementation Order](#recommended-fast-implementation-order)
+  - [Priority Levels](#priority-levels)
+
+
+[Back to top](#top)
+
+<a id="0-project-goal"></a>
 
 ## 0. Project Goal
 
@@ -40,6 +208,10 @@ Build a small omnichannel backend that is simple enough to implement quickly but
 The objective is **review and hands-on practice**, not production completeness.
 
 ---
+
+[Back to top](#top)
+
+<a id="1-system-scope"></a>
 
 # 1. System Scope
 
@@ -91,6 +263,10 @@ Notify Customer
 
 ---
 
+[Back to top](#top)
+
+<a id="2-repository-structure"></a>
+
 # 2. Repository Structure
 
 Use one repository:
@@ -131,6 +307,10 @@ Do not create excessive abstraction.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-1-basic-spring-boot-services"></a>
+
 # PHASE 1 — Basic Spring Boot Services
 
 Goal:
@@ -138,6 +318,10 @@ Goal:
 > Get all three services running with PostgreSQL and REST before Kafka.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-11-bootstrap-applications"></a>
 
 ## TICKET 1.1 — Bootstrap Applications
 
@@ -218,9 +402,17 @@ Expected:
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-2-stock-service"></a>
+
 # PHASE 2 — Stock Service
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-21-product-stock-entity"></a>
 
 ## TICKET 2.1 — Product Stock Entity
 
@@ -273,6 +465,10 @@ product_code
 Application starts and Flyway creates the table.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-22-create-stock-api"></a>
 
 ## TICKET 2.2 — Create Stock API
 
@@ -335,6 +531,10 @@ Duplicate:
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-23-get-stock-api"></a>
+
 ## TICKET 2.3 — Get Stock API
 
 ### Endpoint
@@ -366,6 +566,10 @@ Missing product:
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-24-reserve-stock"></a>
 
 ## TICKET 2.4 — Reserve Stock
 
@@ -447,6 +651,10 @@ stock remains 2
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-25-release-stock"></a>
+
 ## TICKET 2.5 — Release Stock
 
 ### Endpoint
@@ -477,9 +685,17 @@ quantity <= 0
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-3-order-service"></a>
+
 # PHASE 3 — Order Service
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-31-order-entities"></a>
 
 ## TICKET 3.1 — Order Entities
 
@@ -549,6 +765,10 @@ unitPrice >= 0
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-32-create-order"></a>
+
 ## TICKET 3.2 — Create Order
 
 ### Endpoint
@@ -611,6 +831,10 @@ Order and items persist within one transaction.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-33-get-order"></a>
+
 ## TICKET 3.3 — Get Order
 
 ### Endpoint
@@ -637,6 +861,10 @@ Missing:
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-34-basic-order-state-validation"></a>
+
 ## TICKET 3.4 — Basic Order State Validation
 
 Implement allowed transitions:
@@ -659,9 +887,17 @@ Keep the implementation simple.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-4-notification-service"></a>
+
 # PHASE 4 — Notification Service
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-41-notification-entity"></a>
 
 ## TICKET 4.1 — Notification Entity
 
@@ -697,6 +933,10 @@ Treat database insertion as successful sending.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-42-notification-query-api"></a>
+
 ## TICKET 4.2 — Notification Query API
 
 Endpoints:
@@ -712,9 +952,17 @@ Debugging and demonstration.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-5-database-migration"></a>
+
 # PHASE 5 — Database Migration
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-51-add-flyway"></a>
 
 ## TICKET 5.1 — Add Flyway
 
@@ -758,9 +1006,17 @@ database migration
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-6-local-infrastructure"></a>
+
 # PHASE 6 — Local Infrastructure
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-61-postgresql-docker"></a>
 
 ## TICKET 6.1 — PostgreSQL Docker
 
@@ -779,6 +1035,10 @@ All services may share one PostgreSQL server.
 Do not create three PostgreSQL containers.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-62-docker-compose-base-infrastructure"></a>
 
 ## TICKET 6.2 — Docker Compose Base Infrastructure
 
@@ -802,6 +1062,10 @@ Starts infrastructure.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-7-kafka"></a>
+
 # PHASE 7 — Kafka
 
 Goal:
@@ -809,6 +1073,10 @@ Goal:
 > Convert the order workflow from REST coordination to asynchronous events.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-71-configure-kafka"></a>
 
 ## TICKET 7.1 — Configure Kafka
 
@@ -839,6 +1107,10 @@ MSK bootstrap servers
 Do not change source code between environments.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-72-define-event-envelope"></a>
 
 ## TICKET 7.2 — Define Event Envelope
 
@@ -871,6 +1143,10 @@ Do not create an overly generic framework.
 Simple Java records/classes are enough.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-73-ordercreated-event"></a>
 
 ## TICKET 7.3 — OrderCreated Event
 
@@ -908,6 +1184,10 @@ Creating one order produces one event.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-74-stock-consumer"></a>
+
 ## TICKET 7.4 — Stock Consumer
 
 Stock service listens to:
@@ -938,6 +1218,10 @@ Use one local DB transaction.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-75-stockreserved-event"></a>
+
 ## TICKET 7.5 — StockReserved Event
 
 On successful reservation:
@@ -957,6 +1241,10 @@ correlationId
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-76-stockreservationfailed-event"></a>
 
 ## TICKET 7.6 — StockReservationFailed Event
 
@@ -982,6 +1270,10 @@ INSUFFICIENT_STOCK
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-77-order-result-consumers"></a>
 
 ## TICKET 7.7 — Order Result Consumers
 
@@ -1011,6 +1303,10 @@ ORDER_REJECTED
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-78-notification-consumer"></a>
+
 ## TICKET 7.8 — Notification Consumer
 
 Notification service consumes:
@@ -1023,6 +1319,10 @@ ORDER_REJECTED
 Create corresponding notification record.
 
 ---
+
+[Back to top](#top)
+
+<a id="phase-8-kafka-topics"></a>
 
 # PHASE 8 — Kafka Topics
 
@@ -1069,9 +1369,17 @@ without creating 20 topics.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-9-partitioning"></a>
+
 # PHASE 9 — Partitioning
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-91-configure-multiple-partitions"></a>
 
 ## TICKET 9.1 — Configure Multiple Partitions
 
@@ -1108,6 +1416,10 @@ Not globally.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-92-consumer-group-experiment"></a>
+
 ## TICKET 9.2 — Consumer Group Experiment
 
 Run two stock-service instances.
@@ -1131,11 +1443,19 @@ No special feature implementation required.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-10-idempotency"></a>
+
 # PHASE 10 — Idempotency
 
 This phase is important.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-101-processed-events-table"></a>
 
 ## TICKET 10.1 — Processed Events Table
 
@@ -1160,6 +1480,10 @@ event_id
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-102-idempotent-stock-reservation"></a>
 
 ## TICKET 10.2 — Idempotent Stock Reservation
 
@@ -1197,6 +1521,10 @@ stock changes once
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-103-idempotent-notification"></a>
+
 ## TICKET 10.3 — Idempotent Notification
 
 Duplicate:
@@ -1209,9 +1537,17 @@ must not produce duplicate notification records.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-11-kafka-retry"></a>
+
 # PHASE 11 — Kafka Retry
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-111-add-retry-policy"></a>
 
 ## TICKET 11.1 — Add Retry Policy
 
@@ -1237,6 +1573,10 @@ Use exponential backoff.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-112-exception-classification"></a>
+
 ## TICKET 11.2 — Exception Classification
 
 Retry:
@@ -1259,9 +1599,17 @@ You may simulate failures for practice.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-12-dead-letter-topic"></a>
+
 # PHASE 12 — Dead Letter Topic
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-121-dlt"></a>
 
 ## TICKET 12.1 — DLT
 
@@ -1290,6 +1638,10 @@ retry count
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-122-manual-dlt-test"></a>
+
 ## TICKET 12.2 — Manual DLT Test
 
 Create a temporary failure flag.
@@ -1317,9 +1669,17 @@ Do not build a DLT management UI.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-13-cancellation-saga"></a>
+
 # PHASE 13 — Cancellation Saga
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-131-cancel-order-api"></a>
 
 ## TICKET 13.1 — Cancel Order API
 
@@ -1345,6 +1705,10 @@ Do not mark the order cancelled immediately.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-132-release-stock"></a>
+
 ## TICKET 13.2 — Release Stock
 
 Stock service consumes:
@@ -1362,6 +1726,10 @@ STOCK_RELEASED
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-133-complete-cancellation"></a>
 
 ## TICKET 13.3 — Complete Cancellation
 
@@ -1387,6 +1755,10 @@ Notification service handles event.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-134-cancellation-idempotency"></a>
+
 ## TICKET 13.4 — Cancellation Idempotency
 
 Sending cancellation twice must not:
@@ -1405,9 +1777,17 @@ return current state
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-14-redis"></a>
+
 # PHASE 14 — Redis
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-141-add-redis"></a>
 
 ## TICKET 14.1 — Add Redis
 
@@ -1426,6 +1806,10 @@ spring-data-redis
 Configure using environment variables.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-142-cache-stock-query"></a>
 
 ## TICKET 14.2 — Cache Stock Query
 
@@ -1467,6 +1851,10 @@ Redis miss
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-143-cache-invalidation"></a>
+
 ## TICKET 14.3 — Cache Invalidation
 
 After:
@@ -1486,9 +1874,17 @@ Do not implement complicated distributed cache consistency.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-15-spring-security"></a>
+
 # PHASE 15 — Spring Security
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-151-jwt-authentication"></a>
 
 ## TICKET 15.1 — JWT Authentication
 
@@ -1521,6 +1917,10 @@ user database
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-152-authorization"></a>
 
 ## TICKET 15.2 — Authorization
 
@@ -1565,9 +1965,17 @@ Wrong role:
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-16-observability"></a>
+
 # PHASE 16 — Observability
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-161-correlation-id"></a>
 
 ## TICKET 16.1 — Correlation ID
 
@@ -1586,6 +1994,10 @@ generate UUID
 Propagate it into Kafka events.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-162-logging"></a>
 
 ## TICKET 16.2 — Logging
 
@@ -1613,6 +2025,10 @@ Do not log entire objects unnecessarily.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-163-actuator"></a>
+
 ## TICKET 16.3 — Actuator
 
 Enable:
@@ -1623,6 +2039,10 @@ Enable:
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-164-custom-metrics"></a>
 
 ## TICKET 16.4 — Custom Metrics
 
@@ -1639,9 +2059,17 @@ stock.reservation.failed
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-17-unit-testing"></a>
+
 # PHASE 17 — Unit Testing
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-171-order-service-tests"></a>
 
 ## TICKET 17.1 — Order Service Tests
 
@@ -1660,6 +2088,10 @@ invalid transition
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-172-stock-service-tests"></a>
+
 ## TICKET 17.2 — Stock Service Tests
 
 Cover:
@@ -1673,6 +2105,10 @@ duplicate event
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-173-notification-tests"></a>
 
 ## TICKET 17.3 — Notification Tests
 
@@ -1688,9 +2124,17 @@ Do not target arbitrary coverage percentages.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-18-integration-testing"></a>
+
 # PHASE 18 — Integration Testing
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-181-postgresql-testcontainer"></a>
 
 ## TICKET 18.1 — PostgreSQL Testcontainer
 
@@ -1706,6 +2150,10 @@ Flyway migration
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-182-kafka-integration-test"></a>
 
 ## TICKET 18.2 — Kafka Integration Test
 
@@ -1727,6 +2175,10 @@ One strong integration test is enough initially.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-183-redis-integration-test"></a>
+
 ## TICKET 18.3 — Redis Integration Test
 
 Optional but useful.
@@ -1742,9 +2194,17 @@ DB read
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-19-dockerize-applications"></a>
+
 # PHASE 19 — Dockerize Applications
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-191-dockerfile"></a>
 
 ## TICKET 19.1 — Dockerfile
 
@@ -1770,6 +2230,10 @@ multi-stage build
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-192-full-local-docker-compose"></a>
+
 ## TICKET 19.2 — Full Local Docker Compose
 
 Docker Compose should run:
@@ -1790,6 +2254,10 @@ docker compose up --build
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-193-local-end-to-end-test"></a>
 
 ## TICKET 19.3 — Local End-to-End Test
 
@@ -1829,11 +2297,19 @@ failure notification exists
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-20-kubernetes-locally"></a>
+
 # PHASE 20 — Kubernetes Locally
 
 Before AWS, practice basic Kubernetes concepts.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-201-kubernetes-manifests"></a>
 
 ## TICKET 20.1 — Kubernetes Manifests
 
@@ -1851,6 +2327,10 @@ Do not deploy Kafka/Postgres/Redis manually to Kubernetes yet.
 Use local external infrastructure if needed.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-202-health-probes"></a>
 
 ## TICKET 20.2 — Health Probes
 
@@ -1875,6 +2355,10 @@ liveness
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-203-resources"></a>
+
 ## TICKET 20.3 — Resources
 
 Configure simple:
@@ -1895,9 +2379,17 @@ Values do not need sophisticated tuning.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-21-helm"></a>
+
 # PHASE 21 — Helm
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-211-create-application-helm-chart"></a>
 
 ## TICKET 21.1 — Create Application Helm Chart
 
@@ -1918,6 +2410,10 @@ resources
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-212-environment-values"></a>
+
 ## TICKET 21.2 — Environment Values
 
 Create:
@@ -1935,6 +2431,10 @@ different configuration
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="phase-22-aws-terraform-foundation"></a>
 
 # PHASE 22 — AWS Terraform Foundation
 
@@ -1954,6 +2454,10 @@ terraform apply
 Do not leave costly resources running.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-221-terraform-bootstrap"></a>
 
 ## TICKET 22.1 — Terraform Bootstrap
 
@@ -1985,6 +2489,10 @@ terraform plan
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-222-terraform-variables"></a>
+
 ## TICKET 22.2 — Terraform Variables
 
 At minimum:
@@ -2006,9 +2514,17 @@ Use tags consistently.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-23-aws-networking"></a>
+
 # PHASE 23 — AWS Networking
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-231-vpc"></a>
 
 ## TICKET 23.1 — VPC
 
@@ -2025,6 +2541,10 @@ Example CIDR:
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-232-subnets"></a>
 
 ## TICKET 23.2 — Subnets
 
@@ -2045,6 +2565,10 @@ Goal is learning, not high availability benchmarking.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-233-internet-gateway"></a>
+
 ## TICKET 23.3 — Internet Gateway
 
 Public subnets should have route:
@@ -2055,6 +2579,10 @@ Public subnets should have route:
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-234-nat-strategy"></a>
 
 ## TICKET 23.4 — NAT Strategy
 
@@ -2073,6 +2601,10 @@ destroy immediately afterward
 Document why private workloads normally need outbound connectivity.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-235-security-groups"></a>
 
 ## TICKET 23.5 — Security Groups
 
@@ -2097,9 +2629,17 @@ for database/cache/Kafka.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-24-ecr"></a>
+
 # PHASE 24 — ECR
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-241-create-repositories"></a>
 
 ## TICKET 24.1 — Create Repositories
 
@@ -2112,6 +2652,10 @@ mini-omnichannel-notification
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-242-push-images"></a>
 
 ## TICKET 24.2 — Push Images
 
@@ -2133,9 +2677,17 @@ Verify images in ECR.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-25-eks"></a>
+
 # PHASE 25 — EKS
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-251-create-eks-cluster"></a>
 
 ## TICKET 25.1 — Create EKS Cluster
 
@@ -2158,6 +2710,10 @@ advanced autoscaling
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-252-worker-nodes"></a>
+
 ## TICKET 25.2 — Worker Nodes
 
 Create minimal managed node group suitable for running:
@@ -2171,6 +2727,10 @@ Later Camunda may require increased capacity.
 Do not permanently leave nodes running.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-253-configure-kubectl"></a>
 
 ## TICKET 25.3 — Configure kubectl
 
@@ -2188,6 +2748,10 @@ kubectl get nodes
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-254-create-namespace"></a>
+
 ## TICKET 25.4 — Create Namespace
 
 Use:
@@ -2200,9 +2764,17 @@ Deploy applications there.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-26-rds-postgresql"></a>
+
 # PHASE 26 — RDS PostgreSQL
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-261-create-rds"></a>
 
 ## TICKET 26.1 — Create RDS
 
@@ -2214,6 +2786,10 @@ Do not enable unnecessary expensive options.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-262-private-database"></a>
+
 ## TICKET 26.2 — Private Database
 
 RDS must not be directly exposed to public internet.
@@ -2221,6 +2797,10 @@ RDS must not be directly exposed to public internet.
 Only application workloads should access database port.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-263-service-databases"></a>
 
 ## TICKET 26.3 — Service Databases
 
@@ -2235,6 +2815,10 @@ notification_db
 For this practice project, one RDS instance is enough.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-264-kubernetes-db-configuration"></a>
 
 ## TICKET 26.4 — Kubernetes DB Configuration
 
@@ -2254,9 +2838,17 @@ Do not commit passwords to Git.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-27-amazon-msk"></a>
+
 # PHASE 27 — Amazon MSK
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-271-create-msk"></a>
 
 ## TICKET 27.1 — Create MSK
 
@@ -2280,6 +2872,10 @@ AWS MSK
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-272-replace-local-kafka-configuration"></a>
+
 ## TICKET 27.2 — Replace Local Kafka Configuration
 
 Local:
@@ -2298,6 +2894,10 @@ No business code changes.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-273-verify-kafka-flow-in-aws"></a>
+
 ## TICKET 27.3 — Verify Kafka Flow in AWS
 
 Create order.
@@ -2315,9 +2915,17 @@ order-service
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-28-elasticache"></a>
+
 # PHASE 28 — ElastiCache
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-281-create-redis"></a>
 
 ## TICKET 28.1 — Create Redis
 
@@ -2328,6 +2936,10 @@ Use minimum practical configuration for learning.
 Keep it private.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-282-replace-local-redis-configuration"></a>
 
 ## TICKET 28.2 — Replace Local Redis Configuration
 
@@ -2347,9 +2959,17 @@ Application behavior remains unchanged.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-29-deploy-applications-to-eks"></a>
+
 # PHASE 29 — Deploy Applications to EKS
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-291-order-service-deployment"></a>
 
 ## TICKET 29.1 — Order Service Deployment
 
@@ -2379,6 +2999,10 @@ kubectl logs ...
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-292-stock-service-deployment"></a>
+
 ## TICKET 29.2 — Stock Service Deployment
 
 Same pattern.
@@ -2393,6 +3017,10 @@ Redis connectivity
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-293-notification-service-deployment"></a>
+
 ## TICKET 29.3 — Notification Service Deployment
 
 Verify:
@@ -2404,9 +3032,17 @@ database write
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-30-aws-external-access"></a>
+
 # PHASE 30 — AWS External Access
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-301-kubernetes-ingress-aws-load-balancer"></a>
 
 ## TICKET 30.1 — Kubernetes Ingress / AWS Load Balancer
 
@@ -2436,6 +3072,10 @@ unless necessary.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-302-test-public-endpoint"></a>
+
 ## TICKET 30.2 — Test Public Endpoint
 
 Call:
@@ -2450,9 +3090,17 @@ Verify request reaches EKS.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-31-cloudwatch"></a>
+
 # PHASE 31 — CloudWatch
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-311-container-logs"></a>
 
 ## TICKET 31.1 — Container Logs
 
@@ -2469,6 +3117,10 @@ orderNumber
 find related logs.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-312-troubleshooting-exercise"></a>
 
 ## TICKET 31.2 — Troubleshooting Exercise
 
@@ -2493,9 +3145,17 @@ Fix configuration.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-32-aws-end-to-end-scenario"></a>
+
 # PHASE 32 — AWS End-to-End Scenario
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-321-successful-order"></a>
 
 ## TICKET 32.1 — Successful Order
 
@@ -2543,6 +3203,10 @@ notification = ORDER_CONFIRMED
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-322-failed-order"></a>
+
 ## TICKET 32.2 — Failed Order
 
 Available:
@@ -2567,6 +3231,10 @@ notification = ORDER_REJECTED
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-323-duplicate-event"></a>
+
 ## TICKET 32.3 — Duplicate Event
 
 Send same:
@@ -2585,6 +3253,10 @@ stock modified once
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-324-retry-dlt"></a>
+
 ## TICKET 32.4 — Retry / DLT
 
 Trigger temporary/permanent error.
@@ -2601,11 +3273,19 @@ DLT if exhausted
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-33-destroy-aws-environment"></a>
+
 # PHASE 33 — Destroy AWS Environment
 
 Mandatory after practice.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-331-destroy"></a>
 
 ## TICKET 33.1 — Destroy
 
@@ -2634,11 +3314,19 @@ This ticket is part of the exercise, not optional cleanup.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-34-camunda-8-local"></a>
+
 # PHASE 34 — Camunda 8 Local
 
 Do this only after Kafka choreography works.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-341-run-camunda-locally"></a>
 
 ## TICKET 34.1 — Run Camunda Locally
 
@@ -2656,6 +3344,10 @@ Optionally Tasklist if needed.
 Do not integrate every Camunda component.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-342-create-bpmn"></a>
 
 ## TICKET 34.2 — Create BPMN
 
@@ -2680,9 +3372,17 @@ End
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-35-camunda-workers"></a>
+
 # PHASE 35 — Camunda Workers
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-351-reserve-stock-worker"></a>
 
 ## TICKET 35.1 — Reserve Stock Worker
 
@@ -2705,6 +3405,10 @@ Do not duplicate business logic inside worker.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-352-confirm-order-worker"></a>
+
 ## TICKET 35.2 — Confirm Order Worker
 
 Job type:
@@ -2720,6 +3424,10 @@ PENDING → CONFIRMED
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-353-reject-order-worker"></a>
 
 ## TICKET 35.3 — Reject Order Worker
 
@@ -2737,6 +3445,10 @@ PENDING → REJECTED
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-354-notification-worker"></a>
+
 ## TICKET 35.4 — Notification Worker
 
 Job type:
@@ -2749,9 +3461,17 @@ Creates notification record.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-36-camunda-retry"></a>
+
 # PHASE 36 — Camunda Retry
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-361-simulated-technical-failure"></a>
 
 ## TICKET 36.1 — Simulated Technical Failure
 
@@ -2771,6 +3491,10 @@ job retries
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-362-incident"></a>
 
 ## TICKET 36.2 — Incident
 
@@ -2792,9 +3516,17 @@ Understand operational visibility.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-37-compensation"></a>
+
 # PHASE 37 — Compensation
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-371-compensation-scenario"></a>
 
 ## TICKET 37.1 — Compensation Scenario
 
@@ -2818,6 +3550,10 @@ Reject Order
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-372-idempotent-compensation"></a>
+
 ## TICKET 37.2 — Idempotent Compensation
 
 Retrying:
@@ -2830,6 +3566,10 @@ must not increase inventory twice.
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-38-optional-camunda-on-aws"></a>
+
 # PHASE 38 — Optional Camunda on AWS
 
 Do only if you specifically want Kubernetes/Camunda deployment practice.
@@ -2837,6 +3577,10 @@ Do only if you specifically want Kubernetes/Camunda deployment practice.
 Do not make this required for completing the project.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-381-camunda-helm-deployment"></a>
 
 ## TICKET 38.1 — Camunda Helm Deployment
 
@@ -2858,6 +3602,10 @@ helm uninstall
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-382-connect-spring-boot-workers"></a>
+
 ## TICKET 38.2 — Connect Spring Boot Workers
 
 AWS Spring Boot services should connect to Zeebe running in EKS.
@@ -2874,6 +3622,10 @@ workflow completes
 
 ---
 
+[Back to top](#top)
+
+<a id="phase-39-interview-review"></a>
+
 # PHASE 39 — Interview Review
 
 After implementation, stop coding.
@@ -2881,6 +3633,10 @@ After implementation, stop coding.
 Review what you built.
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-391-explain-order-flow"></a>
 
 ## TICKET 39.1 — Explain Order Flow
 
@@ -2910,6 +3666,10 @@ Target:
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-392-explain-kafka"></a>
+
 ## TICKET 39.2 — Explain Kafka
 
 Be able to answer:
@@ -2930,6 +3690,10 @@ What is DLT?
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-393-explain-transactions"></a>
+
 ## TICKET 39.3 — Explain Transactions
 
 Be able to explain:
@@ -2941,6 +3705,10 @@ Why can't one DB transaction cover two microservices?
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-394-explain-redis"></a>
 
 ## TICKET 39.4 — Explain Redis
 
@@ -2956,6 +3724,10 @@ What happens if Redis is down?
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-395-explain-kubernetes"></a>
 
 ## TICKET 39.5 — Explain Kubernetes
 
@@ -2975,6 +3747,10 @@ limits
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="ticket-396-explain-aws-architecture"></a>
 
 ## TICKET 39.6 — Explain AWS Architecture
 
@@ -3004,6 +3780,10 @@ Then explain why each service exists.
 
 ---
 
+[Back to top](#top)
+
+<a id="ticket-397-explain-camunda-migration"></a>
+
 ## TICKET 39.7 — Explain Camunda Migration
 
 Answer:
@@ -3027,6 +3807,10 @@ What is an incident?
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="final-definition-of-done"></a>
 
 # Final Definition of Done
 
@@ -3092,6 +3876,10 @@ Compensation on failure
 
 ---
 
+[Back to top](#top)
+
+<a id="scope-guardrails"></a>
+
 # Scope Guardrails
 
 Do **not** add these unless specifically studying them:
@@ -3127,6 +3915,10 @@ skip it
 ```
 
 ---
+
+[Back to top](#top)
+
+<a id="recommended-fast-implementation-order"></a>
 
 # Recommended Fast Implementation Order
 
@@ -3176,6 +3968,10 @@ Follow this exact order:
 41 Interview review
 ```
 
+[Back to top](#top)
+
+<a id="priority-levels"></a>
+
 ## Priority Levels
 
 If interview time becomes limited:
@@ -3216,3 +4012,6 @@ autoscaling experiments
 ```
 
 The project should remain something you can **finish**, not another large system that stays half-built.
+
+
+
