@@ -21,15 +21,19 @@ public class OrderResultNotificationConsumer {
     @KafkaListener(topics = "${app.kafka.topics.order-events}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
         if (OrderEventType.ORDER_CONFIRMED.equals(event.eventType())) {
-            createNotification(event.orderNumber(), NotificationType.ORDER_CONFIRMED, CONFIRMED_MESSAGE);
+            createNotification(event, NotificationType.ORDER_CONFIRMED, CONFIRMED_MESSAGE);
         }
 
         if (OrderEventType.ORDER_REJECTED.equals(event.eventType())) {
-            createNotification(event.orderNumber(), NotificationType.ORDER_REJECTED, REJECTED_MESSAGE);
+            createNotification(event, NotificationType.ORDER_REJECTED, REJECTED_MESSAGE);
         }
     }
 
-    private void createNotification(String orderNumber, NotificationType type, String message) {
-        notificationService.create(new CreateNotificationRequest(orderNumber, type, message));
+    private void createNotification(EventEnvelope event, NotificationType type, String message) {
+        notificationService.createFromEvent(
+                event.eventId(),
+                event.eventType(),
+                new CreateNotificationRequest(event.orderNumber(), type, message)
+        );
     }
 }

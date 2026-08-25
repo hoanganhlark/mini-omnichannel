@@ -31,8 +31,10 @@ public class OrderCreatedConsumer {
         }
 
         try {
-            stockService.reserveOrder(extractItems(event));
-            stockEventPublisher.publishStockReserved(event.orderNumber(), event.correlationId());
+            boolean processed = stockService.reserveOrderFromEvent(event.eventId(), event.eventType(), extractItems(event));
+            if (processed) {
+                stockEventPublisher.publishStockReserved(event.orderNumber(), event.correlationId());
+            }
         } catch (InsufficientStockException exception) {
             stockEventPublisher.publishStockReservationFailed(
                     event.orderNumber(),

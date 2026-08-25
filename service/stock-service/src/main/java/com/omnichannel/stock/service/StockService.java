@@ -3,25 +3,33 @@ package com.omnichannel.stock.service;
 import com.omnichannel.stock.dto.CreateStockRequest;
 import com.omnichannel.stock.dto.StockResponse;
 import com.omnichannel.stock.dto.StockQuantityRequest;
+import com.omnichannel.stock.entity.ProcessedEvent;
 import com.omnichannel.stock.entity.ProductStock;
 import com.omnichannel.stock.event.OrderCreatedItem;
 import com.omnichannel.stock.exception.DuplicateProductCodeException;
 import com.omnichannel.stock.exception.InsufficientStockException;
 import com.omnichannel.stock.exception.ProductStockNotFoundException;
 import com.omnichannel.stock.repository.ProductStockRepository;
+import com.omnichannel.stock.repository.ProcessedEventRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class StockService {
 
     private final ProductStockRepository productStockRepository;
+    private final ProcessedEventRepository processedEventRepository;
 
-    public StockService(ProductStockRepository productStockRepository) {
+    public StockService(
+            ProductStockRepository productStockRepository,
+            ProcessedEventRepository processedEventRepository
+    ) {
         this.productStockRepository = productStockRepository;
+        this.processedEventRepository = processedEventRepository;
     }
 
     @Transactional
@@ -84,5 +92,17 @@ public class StockService {
 
             stock.reserve(item.quantity());
         }
+    }
+
+    @Transactional
+    public boolean reserveOrderFromEvent(UUID eventId, String eventType, List<OrderCreatedItem> items) {
+        try {
+            processedEventRepository.saveAndFlush(new ProcessedEvent(eventId, eventType));
+        } catch (DataIntegrityViolationException exception) {
+            return false;
+        }
+
+        reserveOrder(items);
+        return true;
     }
 }
