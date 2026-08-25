@@ -47,4 +47,8 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,metrics
+
+logging:
+  pattern:
+    level: "%5p [correlationId=%X{correlationId:-}]"

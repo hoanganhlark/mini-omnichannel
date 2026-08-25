@@ -3,6 +3,7 @@ package com.omnichannel.stock.service;
 import com.omnichannel.stock.dto.CreateStockRequest;
 import com.omnichannel.stock.dto.StockResponse;
 import com.omnichannel.stock.dto.StockQuantityRequest;
+import com.omnichannel.stock.config.CorrelationIdContext;
 import com.omnichannel.stock.entity.ProcessedEvent;
 import com.omnichannel.stock.entity.ProductStock;
 import com.omnichannel.stock.event.OrderCreatedItem;
@@ -11,6 +12,8 @@ import com.omnichannel.stock.exception.InsufficientStockException;
 import com.omnichannel.stock.exception.ProductStockNotFoundException;
 import com.omnichannel.stock.repository.ProductStockRepository;
 import com.omnichannel.stock.repository.ProcessedEventRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +23,9 @@ import java.util.UUID;
 
 @Service
 public class StockService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(StockService.class);
+    private static final String SERVICE_NAME = "stock-service";
 
     private final ProductStockRepository productStockRepository;
     private final ProcessedEventRepository processedEventRepository;
@@ -48,7 +54,14 @@ public class StockService {
         );
 
         try {
-            return StockResponse.from(productStockRepository.saveAndFlush(stock));
+            StockResponse response = StockResponse.from(productStockRepository.saveAndFlush(stock));
+            LOGGER.info(
+                    "service={} operation=create-stock result=created correlationId={} productCode={}",
+                    SERVICE_NAME,
+                    CorrelationIdContext.getOrCreate(),
+                    response.productCode()
+            );
+            return response;
         } catch (DataIntegrityViolationException exception) {
             throw new DuplicateProductCodeException(request.productCode());
         }
@@ -80,6 +93,12 @@ public class StockService {
         stock.reserve(request.quantity());
         StockResponse stockResponse = StockResponse.from(stock);
         stockCacheService.evict(productCode);
+        LOGGER.info(
+                "service={} operation=reserve-stock result=reserved correlationId={} productCode={}",
+                SERVICE_NAME,
+                CorrelationIdContext.getOrCreate(),
+                productCode
+        );
         return stockResponse;
     }
 
@@ -91,6 +110,12 @@ public class StockService {
         stock.release(request.quantity());
         StockResponse stockResponse = StockResponse.from(stock);
         stockCacheService.evict(productCode);
+        LOGGER.info(
+                "service={} operation=release-stock result=released correlationId={} productCode={}",
+                SERVICE_NAME,
+                CorrelationIdContext.getOrCreate(),
+                productCode
+        );
         return stockResponse;
     }
 
@@ -106,6 +131,12 @@ public class StockService {
 
             stock.reserve(item.quantity());
             stockCacheService.evict(item.productCode());
+            LOGGER.info(
+                    "service={} operation=reserve-stock result=reserved correlationId={} productCode={}",
+                    SERVICE_NAME,
+                    CorrelationIdContext.getOrCreate(),
+                    item.productCode()
+            );
         }
     }
 
@@ -134,6 +165,12 @@ public class StockService {
                     .orElseThrow(() -> new ProductStockNotFoundException(item.productCode()));
             stock.release(item.quantity());
             stockCacheService.evict(item.productCode());
+            LOGGER.info(
+                    "service={} operation=release-stock result=released correlationId={} productCode={}",
+                    SERVICE_NAME,
+                    CorrelationIdContext.getOrCreate(),
+                    item.productCode()
+            );
         }
         return true;
     }

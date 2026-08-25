@@ -1,7 +1,10 @@
 package com.omnichannel.order.event;
 
+import com.omnichannel.order.config.CorrelationIdContext;
 import com.omnichannel.order.dto.OrderItemResponse;
 import com.omnichannel.order.dto.OrderResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
@@ -12,6 +15,9 @@ import java.util.UUID;
 
 @Component
 public class OrderEventPublisher {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(OrderEventPublisher.class);
+    private static final String SERVICE_NAME = "order-service";
 
     private final KafkaTemplate<String, EventEnvelope> kafkaTemplate;
     private final String orderEventsTopic;
@@ -25,7 +31,7 @@ public class OrderEventPublisher {
     }
 
     public void publishOrderCreated(OrderResponse order) {
-        UUID correlationId = UUID.randomUUID();
+        UUID correlationId = CorrelationIdContext.getOrCreate();
         List<Map<String, Object>> items = order.items().stream()
                 .map(this::toItemPayload)
                 .toList();
@@ -46,7 +52,7 @@ public class OrderEventPublisher {
     }
 
     public void publishOrderCancellationRequested(OrderResponse order) {
-        UUID correlationId = UUID.randomUUID();
+        UUID correlationId = CorrelationIdContext.getOrCreate();
         List<Map<String, Object>> items = order.items().stream()
                 .map(this::toItemPayload)
                 .toList();
@@ -65,6 +71,14 @@ public class OrderEventPublisher {
     private void publish(String eventType, String orderNumber, UUID correlationId, Map<String, Object> payload) {
         EventEnvelope event = EventEnvelope.create(eventType, orderNumber, correlationId, payload);
         kafkaTemplate.send(orderEventsTopic, orderNumber, event);
+        LOGGER.info(
+                "service={} operation=publish-event result=sent correlationId={} eventId={} orderNumber={} eventType={}",
+                SERVICE_NAME,
+                correlationId,
+                event.eventId(),
+                orderNumber,
+                eventType
+        );
     }
 
     private Map<String, Object> toItemPayload(OrderItemResponse item) {

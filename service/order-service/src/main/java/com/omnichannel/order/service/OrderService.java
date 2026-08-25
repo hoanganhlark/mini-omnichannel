@@ -5,10 +5,15 @@ import com.omnichannel.order.dto.OrderResponse;
 import com.omnichannel.order.entity.Order;
 import com.omnichannel.order.entity.OrderItem;
 import com.omnichannel.order.entity.OrderStatus;
+import com.omnichannel.order.config.CorrelationIdContext;
 import com.omnichannel.order.event.OrderEventPublisher;
 import com.omnichannel.order.exception.InvalidOrderStateException;
 import com.omnichannel.order.exception.OrderNotFoundException;
 import com.omnichannel.order.repository.OrderRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -19,12 +24,25 @@ import java.util.UUID;
 @Service
 public class OrderService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(OrderService.class);
+    private static final String SERVICE_NAME = "order-service";
+
     private final OrderRepository orderRepository;
     private final OrderEventPublisher orderEventPublisher;
+    private final Counter ordersCreatedCounter;
+    private final Counter ordersConfirmedCounter;
+    private final Counter ordersRejectedCounter;
 
-    public OrderService(OrderRepository orderRepository, OrderEventPublisher orderEventPublisher) {
+    public OrderService(
+            OrderRepository orderRepository,
+            OrderEventPublisher orderEventPublisher,
+            MeterRegistry meterRegistry
+    ) {
         this.orderRepository = orderRepository;
         this.orderEventPublisher = orderEventPublisher;
+        this.ordersCreatedCounter = meterRegistry.counter("orders.created");
+        this.ordersConfirmedCounter = meterRegistry.counter("orders.confirmed");
+        this.ordersRejectedCounter = meterRegistry.counter("orders.rejected");
     }
 
     @Transactional
@@ -37,6 +55,13 @@ public class OrderService {
         )));
 
         OrderResponse response = OrderResponse.from(orderRepository.save(order));
+        ordersCreatedCounter.increment();
+        LOGGER.info(
+                "service={} operation=create-order result=created correlationId={} orderNumber={}",
+                SERVICE_NAME,
+                CorrelationIdContext.getOrCreate(),
+                response.orderNumber()
+        );
         publishOrderCreatedAfterCommit(response);
         return response;
     }
@@ -56,6 +81,13 @@ public class OrderService {
         } catch (IllegalStateException exception) {
             throw new InvalidOrderStateException(exception.getMessage());
         }
+        ordersConfirmedCounter.increment();
+        LOGGER.info(
+                "service={} operation=confirm-order result=confirmed correlationId={} orderNumber={}",
+                SERVICE_NAME,
+                CorrelationIdContext.getOrCreate(),
+                orderNumber
+        );
         return OrderResponse.from(order);
     }
 
@@ -67,6 +99,13 @@ public class OrderService {
         } catch (IllegalStateException exception) {
             throw new InvalidOrderStateException(exception.getMessage());
         }
+        ordersRejectedCounter.increment();
+        LOGGER.info(
+                "service={} operation=reject-order result=rejected correlationId={} orderNumber={}",
+                SERVICE_NAME,
+                CorrelationIdContext.getOrCreate(),
+                orderNumber
+        );
         return OrderResponse.from(order);
     }
 

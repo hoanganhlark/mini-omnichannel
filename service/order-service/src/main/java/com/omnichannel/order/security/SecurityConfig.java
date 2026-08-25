@@ -34,7 +34,7 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/metrics", "/actuator/metrics/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/orders").hasRole(CUSTOMER_ROLE)
                         .requestMatchers(HttpMethod.GET, "/api/orders/*").hasRole(CUSTOMER_ROLE)
                         .requestMatchers(HttpMethod.POST, "/api/orders/*/cancel").hasRole(CUSTOMER_ROLE)
