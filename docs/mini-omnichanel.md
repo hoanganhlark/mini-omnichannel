@@ -60,7 +60,7 @@
   - [TICKET 14.1 — Add Redis](#ticket-141-add-redis)
   - [TICKET 14.2 — Cache Stock Query](#ticket-142-cache-stock-query)
   - [TICKET 14.3 — Cache Invalidation](#ticket-143-cache-invalidation)
-- [PHASE 15 — Spring Security](#phase-15-spring-security)
+- [PHASE 15 — Spring Security with Keycloak](#phase-15-spring-security)
   - [TICKET 15.1 — JWT Authentication](#ticket-151-jwt-authentication)
   - [TICKET 15.2 — Authorization](#ticket-152-authorization)
 - [PHASE 16 — Observability](#phase-16-observability)
@@ -1878,7 +1878,7 @@ Do not implement complicated distributed cache consistency.
 
 <a id="phase-15-spring-security"></a>
 
-# PHASE 15 — Spring Security
+# PHASE 15 — Spring Security with Keycloak
 
 ---
 
@@ -1886,34 +1886,46 @@ Do not implement complicated distributed cache consistency.
 
 <a id="ticket-151-jwt-authentication"></a>
 
-## TICKET 15.1 — JWT Authentication
+## TICKET 15.1 — Keycloak Authentication
 
-Add Spring Security.
+Add Spring Security OAuth2 Resource Server support and use Keycloak as the identity provider.
 
-Provide simple endpoint:
-
-```text
-POST /api/auth/login
-```
-
-For practice, users may be defined in memory.
-
-Example:
+Run Keycloak for local development and create:
 
 ```text
-customer/password
-admin/password
+Realm: mini-omnichannel
+Client: mini-omnichannel-api
+Roles: CUSTOMER, ADMIN
+Users:
+  customer/password -> CUSTOMER
+  admin/password -> ADMIN
 ```
 
-Return signed JWT.
+Do not build an application-owned login endpoint. Tokens should be obtained from Keycloak:
+
+```text
+POST /realms/mini-omnichannel/protocol/openid-connect/token
+```
+
+Services validate Keycloak-issued JWT access tokens using issuer metadata:
+
+```text
+spring.security.oauth2.resourceserver.jwt.issuer-uri
+```
+
+Implement local configuration so the issuer URL can be changed by environment variable.
+
+Map Keycloak realm/client roles into Spring Security authorities.
 
 Do not build:
 
 ```text
+POST /api/auth/login
 registration
 forgot password
 refresh token
 user database
+application-signed JWT
 ```
 
 ---
