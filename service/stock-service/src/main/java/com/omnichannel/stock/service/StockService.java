@@ -105,4 +105,20 @@ public class StockService {
         reserveOrder(items);
         return true;
     }
+
+    @Transactional
+    public boolean releaseOrderFromEvent(UUID eventId, String eventType, List<OrderCreatedItem> items) {
+        try {
+            processedEventRepository.saveAndFlush(new ProcessedEvent(eventId, eventType));
+        } catch (DataIntegrityViolationException exception) {
+            return false;
+        }
+
+        for (OrderCreatedItem item : items) {
+            ProductStock stock = productStockRepository.findByProductCodeForUpdate(item.productCode())
+                    .orElseThrow(() -> new ProductStockNotFoundException(item.productCode()));
+            stock.release(item.quantity());
+        }
+        return true;
+    }
 }

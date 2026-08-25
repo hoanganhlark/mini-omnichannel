@@ -34,6 +34,11 @@ public class StockEventPublisher {
         publish(StockEventType.STOCK_RESERVATION_FAILED, orderNumber, correlationId, payload);
     }
 
+    public void publishStockReleased(String orderNumber, UUID correlationId) {
+        Map<String, Object> payload = Map.of("orderNumber", orderNumber);
+        publish(StockEventType.STOCK_RELEASED, orderNumber, correlationId, payload);
+    }
+
     private void publish(String eventType, String orderNumber, UUID correlationId, Map<String, Object> payload) {
         EventEnvelope event = EventEnvelope.create(eventType, orderNumber, correlationId, payload);
         kafkaTemplate.send(stockEventsTopic, orderNumber, event);

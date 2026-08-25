@@ -59,6 +59,9 @@ public class Order {
     @Column(name = "total_amount", nullable = false, precision = 19, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(name = "cancellation_requested", nullable = false)
+    private boolean cancellationRequested;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 
@@ -84,6 +87,10 @@ public class Order {
 
     public BigDecimal getTotalAmount() {
         return totalAmount;
+    }
+
+    public boolean isCancellationRequested() {
+        return cancellationRequested;
     }
 
     public List<OrderItem> getItems() {
@@ -114,6 +121,23 @@ public class Order {
 
     public void cancel() {
         transitionTo(OrderStatus.CANCELLED);
+    }
+
+    public boolean requestCancellation() {
+        if (status == OrderStatus.CANCELLED) {
+            return false;
+        }
+
+        if (status != OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("Cannot request cancellation for order " + orderNumber + " with status " + status);
+        }
+
+        if (cancellationRequested) {
+            return false;
+        }
+
+        cancellationRequested = true;
+        return true;
     }
 
     private void transitionTo(OrderStatus nextStatus) {

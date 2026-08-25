@@ -34,12 +34,21 @@ public class OrderCreatedConsumer {
 
     @KafkaListener(topics = "${app.kafka.topics.order-events}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
-        if (!OrderEventType.ORDER_CREATED.equals(event.eventType())) {
+        if (!OrderEventType.ORDER_CREATED.equals(event.eventType())
+                && !OrderEventType.ORDER_CANCELLATION_REQUESTED.equals(event.eventType())) {
             return;
         }
 
         if (simulateStockFailure) {
             throw new TimeoutException("Simulated stock failure for DLT verification");
+        }
+
+        if (OrderEventType.ORDER_CANCELLATION_REQUESTED.equals(event.eventType())) {
+            boolean processed = stockService.releaseOrderFromEvent(event.eventId(), event.eventType(), extractItems(event));
+            if (processed) {
+                stockEventPublisher.publishStockReleased(event.orderNumber(), event.correlationId());
+            }
+            return;
         }
 
         try {

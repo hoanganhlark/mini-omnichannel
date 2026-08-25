@@ -45,6 +45,23 @@ public class OrderEventPublisher {
         publish(OrderEventType.ORDER_REJECTED, orderNumber, correlationId, Map.of("orderNumber", orderNumber));
     }
 
+    public void publishOrderCancellationRequested(OrderResponse order) {
+        UUID correlationId = UUID.randomUUID();
+        List<Map<String, Object>> items = order.items().stream()
+                .map(this::toItemPayload)
+                .toList();
+
+        Map<String, Object> payload = Map.of(
+                "orderNumber", order.orderNumber(),
+                "items", items
+        );
+        publish(OrderEventType.ORDER_CANCELLATION_REQUESTED, order.orderNumber(), correlationId, payload);
+    }
+
+    public void publishOrderCancelled(String orderNumber, UUID correlationId) {
+        publish(OrderEventType.ORDER_CANCELLED, orderNumber, correlationId, Map.of("orderNumber", orderNumber));
+    }
+
     private void publish(String eventType, String orderNumber, UUID correlationId, Map<String, Object> payload) {
         EventEnvelope event = EventEnvelope.create(eventType, orderNumber, correlationId, payload);
         kafkaTemplate.send(orderEventsTopic, orderNumber, event);

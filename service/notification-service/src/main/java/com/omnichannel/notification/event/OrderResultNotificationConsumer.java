@@ -11,6 +11,7 @@ public class OrderResultNotificationConsumer {
 
     private static final String CONFIRMED_MESSAGE = "Order confirmed";
     private static final String REJECTED_MESSAGE = "Order rejected";
+    private static final String CANCELLED_MESSAGE = "Order cancelled";
 
     private final NotificationService notificationService;
 
@@ -26,6 +27,10 @@ public class OrderResultNotificationConsumer {
 
         if (OrderEventType.ORDER_REJECTED.equals(event.eventType())) {
             createNotification(event, NotificationType.ORDER_REJECTED, REJECTED_MESSAGE);
+        }
+
+        if (OrderEventType.ORDER_CANCELLED.equals(event.eventType())) {
+            createNotification(event, NotificationType.ORDER_CANCELLED, CANCELLED_MESSAGE);
         }
     }
 

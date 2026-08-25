@@ -26,5 +26,12 @@ public class StockResultConsumer {
             orderService.reject(event.orderNumber());
             orderEventPublisher.publishOrderRejected(event.orderNumber(), event.correlationId());
         }
+
+        if (StockEventType.STOCK_RELEASED.equals(event.eventType())) {
+            boolean cancelled = orderService.completeCancellation(event.orderNumber());
+            if (cancelled) {
+                orderEventPublisher.publishOrderCancelled(event.orderNumber(), event.correlationId());
+            }
+        }
     }
 }
