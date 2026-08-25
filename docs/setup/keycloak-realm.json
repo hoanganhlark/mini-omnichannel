@@ -1,0 +1,99 @@
+{
+  "realm": "mini-omnichannel",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "CUSTOMER",
+        "description": "Customer API access"
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrative API access"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "mini-omnichannel-api",
+      "name": "Mini Omnichannel API",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "protocol": "openid-connect",
+      "roles": [
+        {
+          "name": "CUSTOMER",
+          "description": "Customer API access"
+        },
+        {
+          "name": "ADMIN",
+          "description": "Administrative API access"
+        }
+      ],
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "*"
+      ],
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "id.token.claim": "false",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "customer",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CUSTOMER"
+      ],
+      "clientRoles": {
+        "mini-omnichannel-api": [
+          "CUSTOMER"
+        ]
+      }
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ],
+      "clientRoles": {
+        "mini-omnichannel-api": [
+          "ADMIN"
+        ]
+      }
+    }
+  ]
+}

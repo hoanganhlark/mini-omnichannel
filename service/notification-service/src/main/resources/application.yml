@@ -19,6 +19,11 @@ spring:
         spring.json.trusted.packages: com.omnichannel.*
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.omnichannel.notification.event.EventEnvelope
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8088/realms/mini-omnichannel}
 
 app:
   kafka:
