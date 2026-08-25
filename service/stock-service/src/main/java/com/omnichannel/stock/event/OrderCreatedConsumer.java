@@ -1,8 +1,7 @@
 package com.omnichannel.stock.event;
 
 import com.omnichannel.stock.config.CorrelationIdContext;
-import com.omnichannel.stock.exception.InsufficientStockException;
-import com.omnichannel.stock.exception.ProductStockNotFoundException;
+import com.omnichannel.stock.service.ReserveOrderResult;
 import com.omnichannel.stock.service.StockService;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -27,18 +26,15 @@ public class OrderCreatedConsumer {
     private static final String QUANTITY_FIELD = "quantity";
 
     private final StockService stockService;
-    private final StockEventPublisher stockEventPublisher;
     private final boolean simulateStockFailure;
     private final Counter stockReservationFailedCounter;
 
     public OrderCreatedConsumer(
             StockService stockService,
-            StockEventPublisher stockEventPublisher,
             MeterRegistry meterRegistry,
             @Value("${app.simulate-stock-failure:false}") boolean simulateStockFailure
     ) {
         this.stockService = stockService;
-        this.stockEventPublisher = stockEventPublisher;
         this.simulateStockFailure = simulateStockFailure;
         this.stockReservationFailedCounter = meterRegistry.counter("stock.reservation.failed");
     }
@@ -67,40 +63,30 @@ public class OrderCreatedConsumer {
             }
 
             if (OrderEventType.ORDER_CANCELLATION_REQUESTED.equals(event.eventType())) {
-                boolean processed = stockService.releaseOrderFromEvent(event.eventId(), event.eventType(), extractItems(event));
-                if (processed) {
-                    stockEventPublisher.publishStockReleased(event.orderNumber(), event.correlationId());
-                }
+                stockService.releaseOrderFromEvent(
+                        event.eventId(),
+                        event.eventType(),
+                        event.orderNumber(),
+                        event.correlationId(),
+                        extractItems(event)
+                );
                 return;
             }
 
-            try {
-                boolean processed = stockService.reserveOrderFromEvent(event.eventId(), event.eventType(), extractItems(event));
-                if (processed) {
-                    stockEventPublisher.publishStockReserved(event.orderNumber(), event.correlationId());
-                }
-            } catch (InsufficientStockException exception) {
-                publishReservationFailed(event, StockReservationFailureReason.INSUFFICIENT_STOCK);
-            } catch (ProductStockNotFoundException exception) {
-                publishReservationFailed(event, StockReservationFailureReason.PRODUCT_STOCK_NOT_FOUND);
+            ReserveOrderResult result = stockService.reserveOrderFromEvent(
+                    event.eventId(),
+                    event.eventType(),
+                    event.orderNumber(),
+                    event.correlationId(),
+                    extractItems(event)
+            );
+            if (result == ReserveOrderResult.FAILED) {
+                stockReservationFailedCounter.increment();
             }
         } finally {
             MDC.remove("correlationId");
             CorrelationIdContext.clear();
         }
-    }
-
-    private void publishReservationFailed(EventEnvelope event, String reason) {
-        stockReservationFailedCounter.increment();
-        LOGGER.info(
-                "service={} operation=reserve-stock result=failed correlationId={} eventId={} orderNumber={} reason={}",
-                SERVICE_NAME,
-                event.correlationId(),
-                event.eventId(),
-                event.orderNumber(),
-                reason
-        );
-        stockEventPublisher.publishStockReservationFailed(event.orderNumber(), event.correlationId(), reason);
     }
 
     private List<OrderCreatedItem> extractItems(EventEnvelope event) {

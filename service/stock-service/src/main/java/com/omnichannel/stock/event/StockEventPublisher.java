@@ -1,9 +1,9 @@
 package com.omnichannel.stock.event;
 
+import com.omnichannel.stock.service.OutboxService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -15,14 +15,14 @@ public class StockEventPublisher {
     private static final Logger LOGGER = LoggerFactory.getLogger(StockEventPublisher.class);
     private static final String SERVICE_NAME = "stock-service";
 
-    private final KafkaTemplate<String, EventEnvelope> kafkaTemplate;
+    private final OutboxService outboxService;
     private final String stockEventsTopic;
 
     public StockEventPublisher(
-            KafkaTemplate<String, EventEnvelope> kafkaTemplate,
+            OutboxService outboxService,
             @Value("${app.kafka.topics.stock-events}") String stockEventsTopic
     ) {
-        this.kafkaTemplate = kafkaTemplate;
+        this.outboxService = outboxService;
         this.stockEventsTopic = stockEventsTopic;
     }
 
@@ -45,13 +45,11 @@ public class StockEventPublisher {
     }
 
     private void publish(String eventType, String orderNumber, UUID correlationId, Map<String, Object> payload) {
-        EventEnvelope event = EventEnvelope.create(eventType, orderNumber, correlationId, payload);
-        kafkaTemplate.send(stockEventsTopic, orderNumber, event);
+        outboxService.saveStockEvent(eventType, orderNumber, correlationId, payload, stockEventsTopic);
         LOGGER.info(
-                "service={} operation=publish-event result=sent correlationId={} eventId={} orderNumber={} eventType={}",
+                "service={} operation=publish-event result=enqueued correlationId={} orderNumber={} eventType={}",
                 SERVICE_NAME,
                 correlationId,
-                event.eventId(),
                 orderNumber,
                 eventType
         );

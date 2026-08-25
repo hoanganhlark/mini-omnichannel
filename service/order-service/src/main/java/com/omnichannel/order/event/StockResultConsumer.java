@@ -10,11 +10,9 @@ import org.springframework.stereotype.Component;
 public class StockResultConsumer {
 
     private final OrderService orderService;
-    private final OrderEventPublisher orderEventPublisher;
 
-    public StockResultConsumer(OrderService orderService, OrderEventPublisher orderEventPublisher) {
+    public StockResultConsumer(OrderService orderService) {
         this.orderService = orderService;
-        this.orderEventPublisher = orderEventPublisher;
     }
 
     @KafkaListener(topics = "${app.kafka.topics.stock-events}", groupId = "${spring.kafka.consumer.group-id}")
@@ -23,20 +21,15 @@ public class StockResultConsumer {
         MDC.put("correlationId", event.correlationId().toString());
         try {
             if (StockEventType.STOCK_RESERVED.equals(event.eventType())) {
-                orderService.confirm(event.orderNumber());
-                orderEventPublisher.publishOrderConfirmed(event.orderNumber(), event.correlationId());
+                orderService.confirmFromEvent(event.eventId(), event.eventType(), event.orderNumber());
             }
 
             if (StockEventType.STOCK_RESERVATION_FAILED.equals(event.eventType())) {
-                orderService.reject(event.orderNumber());
-                orderEventPublisher.publishOrderRejected(event.orderNumber(), event.correlationId());
+                orderService.rejectFromEvent(event.eventId(), event.eventType(), event.orderNumber());
             }
 
             if (StockEventType.STOCK_RELEASED.equals(event.eventType())) {
-                boolean cancelled = orderService.completeCancellation(event.orderNumber());
-                if (cancelled) {
-                    orderEventPublisher.publishOrderCancelled(event.orderNumber(), event.correlationId());
-                }
+                orderService.completeCancellationFromEvent(event.eventId(), event.eventType(), event.orderNumber());
             }
         } finally {
             MDC.remove("correlationId");

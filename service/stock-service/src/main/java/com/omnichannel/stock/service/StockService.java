@@ -7,6 +7,8 @@ import com.omnichannel.stock.config.CorrelationIdContext;
 import com.omnichannel.stock.entity.ProcessedEvent;
 import com.omnichannel.stock.entity.ProductStock;
 import com.omnichannel.stock.event.OrderCreatedItem;
+import com.omnichannel.stock.event.StockEventPublisher;
+import com.omnichannel.stock.event.StockReservationFailureReason;
 import com.omnichannel.stock.exception.DuplicateProductCodeException;
 import com.omnichannel.stock.exception.InsufficientStockException;
 import com.omnichannel.stock.exception.ProductStockNotFoundException;
@@ -30,15 +32,18 @@ public class StockService {
     private final ProductStockRepository productStockRepository;
     private final ProcessedEventRepository processedEventRepository;
     private final StockCacheService stockCacheService;
+    private final StockEventPublisher stockEventPublisher;
 
     public StockService(
             ProductStockRepository productStockRepository,
             ProcessedEventRepository processedEventRepository,
-            StockCacheService stockCacheService
+            StockCacheService stockCacheService,
+            StockEventPublisher stockEventPublisher
     ) {
         this.productStockRepository = productStockRepository;
         this.processedEventRepository = processedEventRepository;
         this.stockCacheService = stockCacheService;
+        this.stockEventPublisher = stockEventPublisher;
     }
 
     @Transactional
@@ -141,19 +146,62 @@ public class StockService {
     }
 
     @Transactional
-    public boolean reserveOrderFromEvent(UUID eventId, String eventType, List<OrderCreatedItem> items) {
+    public ReserveOrderResult reserveOrderFromEvent(
+            UUID eventId,
+            String eventType,
+            String orderNumber,
+            UUID correlationId,
+            List<OrderCreatedItem> items
+    ) {
         try {
             processedEventRepository.saveAndFlush(new ProcessedEvent(eventId, eventType));
         } catch (DataIntegrityViolationException exception) {
-            return false;
+            return ReserveOrderResult.DUPLICATE;
         }
 
-        reserveOrder(items);
-        return true;
+        try {
+            reserveOrder(items);
+            stockEventPublisher.publishStockReserved(orderNumber, correlationId);
+        } catch (InsufficientStockException exception) {
+            LOGGER.info(
+                    "service={} operation=reserve-stock result=failed correlationId={} orderNumber={} reason={}",
+                    SERVICE_NAME,
+                    correlationId,
+                    orderNumber,
+                    StockReservationFailureReason.INSUFFICIENT_STOCK
+            );
+            stockEventPublisher.publishStockReservationFailed(
+                    orderNumber,
+                    correlationId,
+                    StockReservationFailureReason.INSUFFICIENT_STOCK
+            );
+            return ReserveOrderResult.FAILED;
+        } catch (ProductStockNotFoundException exception) {
+            LOGGER.info(
+                    "service={} operation=reserve-stock result=failed correlationId={} orderNumber={} reason={}",
+                    SERVICE_NAME,
+                    correlationId,
+                    orderNumber,
+                    StockReservationFailureReason.PRODUCT_STOCK_NOT_FOUND
+            );
+            stockEventPublisher.publishStockReservationFailed(
+                    orderNumber,
+                    correlationId,
+                    StockReservationFailureReason.PRODUCT_STOCK_NOT_FOUND
+            );
+            return ReserveOrderResult.FAILED;
+        }
+        return ReserveOrderResult.RESERVED;
     }
 
     @Transactional
-    public boolean releaseOrderFromEvent(UUID eventId, String eventType, List<OrderCreatedItem> items) {
+    public boolean releaseOrderFromEvent(
+            UUID eventId,
+            String eventType,
+            String orderNumber,
+            UUID correlationId,
+            List<OrderCreatedItem> items
+    ) {
         try {
             processedEventRepository.saveAndFlush(new ProcessedEvent(eventId, eventType));
         } catch (DataIntegrityViolationException exception) {
@@ -172,6 +220,7 @@ public class StockService {
                     item.productCode()
             );
         }
+        stockEventPublisher.publishStockReleased(orderNumber, correlationId);
         return true;
     }
 }

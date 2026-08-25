@@ -3,10 +3,10 @@ package com.omnichannel.order.event;
 import com.omnichannel.order.config.CorrelationIdContext;
 import com.omnichannel.order.dto.OrderItemResponse;
 import com.omnichannel.order.dto.OrderResponse;
+import com.omnichannel.order.service.OutboxService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -19,14 +19,14 @@ public class OrderEventPublisher {
     private static final Logger LOGGER = LoggerFactory.getLogger(OrderEventPublisher.class);
     private static final String SERVICE_NAME = "order-service";
 
-    private final KafkaTemplate<String, EventEnvelope> kafkaTemplate;
+    private final OutboxService outboxService;
     private final String orderEventsTopic;
 
     public OrderEventPublisher(
-            KafkaTemplate<String, EventEnvelope> kafkaTemplate,
+            OutboxService outboxService,
             @Value("${app.kafka.topics.order-events}") String orderEventsTopic
     ) {
-        this.kafkaTemplate = kafkaTemplate;
+        this.outboxService = outboxService;
         this.orderEventsTopic = orderEventsTopic;
     }
 
@@ -69,13 +69,11 @@ public class OrderEventPublisher {
     }
 
     private void publish(String eventType, String orderNumber, UUID correlationId, Map<String, Object> payload) {
-        EventEnvelope event = EventEnvelope.create(eventType, orderNumber, correlationId, payload);
-        kafkaTemplate.send(orderEventsTopic, orderNumber, event);
+        outboxService.saveOrderEvent(eventType, orderNumber, correlationId, payload, orderEventsTopic);
         LOGGER.info(
-                "service={} operation=publish-event result=sent correlationId={} eventId={} orderNumber={} eventType={}",
+                "service={} operation=publish-event result=enqueued correlationId={} orderNumber={} eventType={}",
                 SERVICE_NAME,
                 correlationId,
-                event.eventId(),
                 orderNumber,
                 eventType
         );
