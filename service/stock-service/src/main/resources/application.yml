@@ -25,6 +25,7 @@ app:
     topics:
       order-events: order-events
       stock-events: stock-events
+      notification-events: notification-events
 
 management:
   endpoints:
