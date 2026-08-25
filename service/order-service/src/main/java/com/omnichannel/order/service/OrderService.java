@@ -4,11 +4,14 @@ import com.omnichannel.order.dto.CreateOrderRequest;
 import com.omnichannel.order.dto.OrderResponse;
 import com.omnichannel.order.entity.Order;
 import com.omnichannel.order.entity.OrderItem;
+import com.omnichannel.order.event.OrderEventPublisher;
 import com.omnichannel.order.exception.InvalidOrderStateException;
 import com.omnichannel.order.exception.OrderNotFoundException;
 import com.omnichannel.order.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.UUID;
 
@@ -16,9 +19,11 @@ import java.util.UUID;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderEventPublisher orderEventPublisher;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, OrderEventPublisher orderEventPublisher) {
         this.orderRepository = orderRepository;
+        this.orderEventPublisher = orderEventPublisher;
     }
 
     @Transactional
@@ -30,7 +35,9 @@ public class OrderService {
                 item.unitPrice()
         )));
 
-        return OrderResponse.from(orderRepository.save(order));
+        OrderResponse response = OrderResponse.from(orderRepository.save(order));
+        publishOrderCreatedAfterCommit(response);
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -76,5 +83,14 @@ public class OrderService {
     private Order findOrder(String orderNumber) {
         return orderRepository.findByOrderNumber(orderNumber)
                 .orElseThrow(() -> new OrderNotFoundException(orderNumber));
+    }
+
+    private void publishOrderCreatedAfterCommit(OrderResponse response) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                orderEventPublisher.publishOrderCreated(response);
+            }
+        });
     }
 }

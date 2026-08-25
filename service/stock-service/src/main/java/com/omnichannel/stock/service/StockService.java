@@ -4,6 +4,7 @@ import com.omnichannel.stock.dto.CreateStockRequest;
 import com.omnichannel.stock.dto.StockResponse;
 import com.omnichannel.stock.dto.StockQuantityRequest;
 import com.omnichannel.stock.entity.ProductStock;
+import com.omnichannel.stock.event.OrderCreatedItem;
 import com.omnichannel.stock.exception.DuplicateProductCodeException;
 import com.omnichannel.stock.exception.InsufficientStockException;
 import com.omnichannel.stock.exception.ProductStockNotFoundException;
@@ -11,6 +12,8 @@ import com.omnichannel.stock.repository.ProductStockRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class StockService {
@@ -67,5 +70,19 @@ public class StockService {
 
         stock.release(request.quantity());
         return StockResponse.from(stock);
+    }
+
+    @Transactional
+    public void reserveOrder(List<OrderCreatedItem> items) {
+        for (OrderCreatedItem item : items) {
+            ProductStock stock = productStockRepository.findByProductCodeForUpdate(item.productCode())
+                    .orElseThrow(() -> new ProductStockNotFoundException(item.productCode()));
+
+            if (stock.getAvailableQuantity() < item.quantity()) {
+                throw new InsufficientStockException(item.productCode(), item.quantity(), stock.getAvailableQuantity());
+            }
+
+            stock.reserve(item.quantity());
+        }
     }
 }
