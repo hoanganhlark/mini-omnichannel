@@ -22,16 +22,6 @@
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": true,
       "protocol": "openid-connect",
-      "roles": [
-        {
-          "name": "CUSTOMER",
-          "description": "Customer API access"
-        },
-        {
-          "name": "ADMIN",
-          "description": "Administrative API access"
-        }
-      ],
       "redirectUris": [
         "*"
       ],
@@ -60,6 +50,11 @@
     {
       "username": "customer",
       "enabled": true,
+      "email": "customer@example.com",
+      "emailVerified": true,
+      "firstName": "Customer",
+      "lastName": "User",
+      "requiredActions": [],
       "credentials": [
         {
           "type": "password",
@@ -69,16 +64,16 @@
       ],
       "realmRoles": [
         "CUSTOMER"
-      ],
-      "clientRoles": {
-        "mini-omnichannel-api": [
-          "CUSTOMER"
-        ]
-      }
+      ]
     },
     {
       "username": "admin",
       "enabled": true,
+      "email": "admin@example.com",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "User",
+      "requiredActions": [],
       "credentials": [
         {
           "type": "password",
@@ -88,12 +83,7 @@
       ],
       "realmRoles": [
         "ADMIN"
-      ],
-      "clientRoles": {
-        "mini-omnichannel-api": [
-          "ADMIN"
-        ]
-      }
+      ]
     }
   ]
 }

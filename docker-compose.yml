@@ -87,7 +87,7 @@ services:
     ports:
       - "8088:8080"
     volumes:
-      - ./docs/setup/keycloak-realm.json:/opt/keycloak/data/import/keycloak-realm.json:ro
+      - ./docs/setup/mini-omnichannel-realm.json:/opt/keycloak/data/import/mini-omnichannel-realm.json:ro
 
 volumes:
   postgres-data:
