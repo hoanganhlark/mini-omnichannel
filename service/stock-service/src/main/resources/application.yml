@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: stock-service
+  jpa:
+    hibernate:
+      ddl-auto: validate
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+server:
+  port: 8091
