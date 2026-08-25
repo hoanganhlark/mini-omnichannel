@@ -23,13 +23,16 @@ public class StockService {
 
     private final ProductStockRepository productStockRepository;
     private final ProcessedEventRepository processedEventRepository;
+    private final StockCacheService stockCacheService;
 
     public StockService(
             ProductStockRepository productStockRepository,
-            ProcessedEventRepository processedEventRepository
+            ProcessedEventRepository processedEventRepository,
+            StockCacheService stockCacheService
     ) {
         this.productStockRepository = productStockRepository;
         this.processedEventRepository = processedEventRepository;
+        this.stockCacheService = stockCacheService;
     }
 
     @Transactional
@@ -53,9 +56,16 @@ public class StockService {
 
     @Transactional(readOnly = true)
     public StockResponse getByProductCode(String productCode) {
-        return productStockRepository.findByProductCode(productCode)
+        return stockCacheService.get(productCode)
+                .orElseGet(() -> findByProductCodeAndCache(productCode));
+    }
+
+    private StockResponse findByProductCodeAndCache(String productCode) {
+        StockResponse stockResponse = productStockRepository.findByProductCode(productCode)
                 .map(StockResponse::from)
                 .orElseThrow(() -> new ProductStockNotFoundException(productCode));
+        stockCacheService.put(stockResponse);
+        return stockResponse;
     }
 
     @Transactional
@@ -68,7 +78,9 @@ public class StockService {
         }
 
         stock.reserve(request.quantity());
-        return StockResponse.from(stock);
+        StockResponse stockResponse = StockResponse.from(stock);
+        stockCacheService.evict(productCode);
+        return stockResponse;
     }
 
     @Transactional
@@ -77,7 +89,9 @@ public class StockService {
                 .orElseThrow(() -> new ProductStockNotFoundException(productCode));
 
         stock.release(request.quantity());
-        return StockResponse.from(stock);
+        StockResponse stockResponse = StockResponse.from(stock);
+        stockCacheService.evict(productCode);
+        return stockResponse;
     }
 
     @Transactional
@@ -91,6 +105,7 @@ public class StockService {
             }
 
             stock.reserve(item.quantity());
+            stockCacheService.evict(item.productCode());
         }
     }
 
@@ -118,6 +133,7 @@ public class StockService {
             ProductStock stock = productStockRepository.findByProductCodeForUpdate(item.productCode())
                     .orElseThrow(() -> new ProductStockNotFoundException(item.productCode()));
             stock.release(item.quantity());
+            stockCacheService.evict(item.productCode());
         }
         return true;
     }
