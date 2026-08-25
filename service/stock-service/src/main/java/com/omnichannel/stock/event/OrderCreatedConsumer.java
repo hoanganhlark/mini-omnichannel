@@ -3,6 +3,8 @@ package com.omnichannel.stock.event;
 import com.omnichannel.stock.exception.InsufficientStockException;
 import com.omnichannel.stock.exception.ProductStockNotFoundException;
 import com.omnichannel.stock.service.StockService;
+import org.apache.kafka.common.errors.TimeoutException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
@@ -18,16 +20,26 @@ public class OrderCreatedConsumer {
 
     private final StockService stockService;
     private final StockEventPublisher stockEventPublisher;
+    private final boolean simulateStockFailure;
 
-    public OrderCreatedConsumer(StockService stockService, StockEventPublisher stockEventPublisher) {
+    public OrderCreatedConsumer(
+            StockService stockService,
+            StockEventPublisher stockEventPublisher,
+            @Value("${app.simulate-stock-failure:false}") boolean simulateStockFailure
+    ) {
         this.stockService = stockService;
         this.stockEventPublisher = stockEventPublisher;
+        this.simulateStockFailure = simulateStockFailure;
     }
 
     @KafkaListener(topics = "${app.kafka.topics.order-events}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
         if (!OrderEventType.ORDER_CREATED.equals(event.eventType())) {
             return;
+        }
+
+        if (simulateStockFailure) {
+            throw new TimeoutException("Simulated stock failure for DLT verification");
         }
 
         try {

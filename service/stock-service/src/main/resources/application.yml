@@ -21,6 +21,7 @@ spring:
         spring.json.value.default.type: com.omnichannel.stock.event.EventEnvelope
 
 app:
+  simulate-stock-failure: ${APP_SIMULATE_STOCK_FAILURE:false}
   kafka:
     topics:
       order-events: order-events

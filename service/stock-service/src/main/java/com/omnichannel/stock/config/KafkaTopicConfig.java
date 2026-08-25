@@ -19,13 +19,28 @@ public class KafkaTopicConfig {
     }
 
     @Bean
+    public NewTopic orderEventsDltTopic(@Value("${app.kafka.topics.order-events}") String topicName) {
+        return buildTopic(topicName + ".DLT", ORDER_RELATED_PARTITIONS);
+    }
+
+    @Bean
     public NewTopic stockEventsTopic(@Value("${app.kafka.topics.stock-events}") String topicName) {
         return buildTopic(topicName, ORDER_RELATED_PARTITIONS);
     }
 
     @Bean
+    public NewTopic stockEventsDltTopic(@Value("${app.kafka.topics.stock-events}") String topicName) {
+        return buildTopic(topicName + ".DLT", ORDER_RELATED_PARTITIONS);
+    }
+
+    @Bean
     public NewTopic notificationEventsTopic(@Value("${app.kafka.topics.notification-events}") String topicName) {
         return buildTopic(topicName, SINGLE_PARTITION);
+    }
+
+    @Bean
+    public NewTopic notificationEventsDltTopic(@Value("${app.kafka.topics.notification-events}") String topicName) {
+        return buildTopic(topicName + ".DLT", SINGLE_PARTITION);
     }
 
     private NewTopic buildTopic(String topicName, int partitions) {
