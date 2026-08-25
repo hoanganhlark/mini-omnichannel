@@ -9,27 +9,28 @@ import org.springframework.kafka.config.TopicBuilder;
 @Configuration
 public class KafkaTopicConfig {
 
+    private static final int ORDER_RELATED_PARTITIONS = 3;
     private static final int SINGLE_PARTITION = 1;
     private static final short SINGLE_REPLICA = 1;
 
     @Bean
     public NewTopic orderEventsTopic(@Value("${app.kafka.topics.order-events}") String topicName) {
-        return buildTopic(topicName);
+        return buildTopic(topicName, ORDER_RELATED_PARTITIONS);
     }
 
     @Bean
     public NewTopic stockEventsTopic(@Value("${app.kafka.topics.stock-events}") String topicName) {
-        return buildTopic(topicName);
+        return buildTopic(topicName, ORDER_RELATED_PARTITIONS);
     }
 
     @Bean
     public NewTopic notificationEventsTopic(@Value("${app.kafka.topics.notification-events}") String topicName) {
-        return buildTopic(topicName);
+        return buildTopic(topicName, SINGLE_PARTITION);
     }
 
-    private NewTopic buildTopic(String topicName) {
+    private NewTopic buildTopic(String topicName, int partitions) {
         return TopicBuilder.name(topicName)
-                .partitions(SINGLE_PARTITION)
+                .partitions(partitions)
                 .replicas(SINGLE_REPLICA)
                 .build();
     }
