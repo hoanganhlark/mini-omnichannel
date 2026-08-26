@@ -1,6 +1,11 @@
 package com.omnichannel.stock.service;
 
 import com.omnichannel.stock.dto.CreateStockRequest;
+import com.omnichannel.stock.dto.StockAvailabilityFailureReason;
+import com.omnichannel.stock.dto.StockAvailabilityItemRequest;
+import com.omnichannel.stock.dto.StockAvailabilityItemResponse;
+import com.omnichannel.stock.dto.StockAvailabilityRequest;
+import com.omnichannel.stock.dto.StockAvailabilityResponse;
 import com.omnichannel.stock.dto.StockResponse;
 import com.omnichannel.stock.dto.StockQuantityRequest;
 import com.omnichannel.common.web.CorrelationIdContext;
@@ -84,6 +89,44 @@ public class StockService {
                 .orElseThrow(() -> new ProductStockNotFoundException(productCode));
         stockCacheService.put(stockResponse);
         return stockResponse;
+    }
+
+    @Transactional(readOnly = true)
+    public StockAvailabilityResponse checkAvailability(StockAvailabilityRequest request) {
+        List<StockAvailabilityItemResponse> items = request.items().stream()
+                .map(this::checkItemAvailability)
+                .toList();
+        boolean available = items.stream().allMatch(StockAvailabilityItemResponse::available);
+        return new StockAvailabilityResponse(available, items);
+    }
+
+    private StockAvailabilityItemResponse checkItemAvailability(StockAvailabilityItemRequest item) {
+        return productStockRepository.findByProductCode(item.productCode())
+                .map(stock -> toAvailabilityItemResponse(item, stock))
+                .orElseGet(() -> new StockAvailabilityItemResponse(
+                        item.productCode(),
+                        item.quantity(),
+                        0,
+                        false,
+                        StockAvailabilityFailureReason.PRODUCT_STOCK_NOT_FOUND
+                ));
+    }
+
+    private StockAvailabilityItemResponse toAvailabilityItemResponse(
+            StockAvailabilityItemRequest item,
+            ProductStock stock
+    ) {
+        boolean available = stock.getAvailableQuantity() >= item.quantity();
+        StockAvailabilityFailureReason reason = available
+                ? null
+                : StockAvailabilityFailureReason.INSUFFICIENT_STOCK;
+        return new StockAvailabilityItemResponse(
+                item.productCode(),
+                item.quantity(),
+                stock.getAvailableQuantity(),
+                available,
+                reason
+        );
     }
 
     @Transactional

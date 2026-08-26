@@ -1,6 +1,8 @@
 package com.omnichannel.stock.controller;
 
 import com.omnichannel.stock.dto.CreateStockRequest;
+import com.omnichannel.stock.dto.StockAvailabilityRequest;
+import com.omnichannel.stock.dto.StockAvailabilityResponse;
 import com.omnichannel.stock.dto.StockResponse;
 import com.omnichannel.stock.dto.StockQuantityRequest;
 import com.omnichannel.stock.service.StockService;
@@ -36,6 +38,13 @@ public class StockController {
     @GetMapping("/{productCode}")
     ResponseEntity<StockResponse> getByProductCode(@PathVariable String productCode) {
         return ResponseEntity.ok(stockService.getByProductCode(productCode));
+    }
+
+    @PostMapping("/availability")
+    ResponseEntity<StockAvailabilityResponse> checkAvailability(
+            @Valid @RequestBody StockAvailabilityRequest request
+    ) {
+        return ResponseEntity.ok(stockService.checkAvailability(request));
     }
 
     @PostMapping("/{productCode}/reserve")

@@ -150,5 +150,9 @@ public class OutboxEvent {
         lastError = error;
         nextAttemptAt = Instant.now().plus(retryDelay);
     }
-}
 
+    public void markPermanentlyFailed(String error) {
+        status = OutboxEventStatus.PERMANENTLY_FAILED;
+        lastError = error;
+    }
+}

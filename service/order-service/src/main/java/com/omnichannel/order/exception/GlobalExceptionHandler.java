@@ -35,4 +35,20 @@ public class GlobalExceptionHandler {
         problem.setDetail(exception.getMessage());
         return problem;
     }
+
+    @ExceptionHandler(StockAvailabilityRejectedException.class)
+    ProblemDetail handleStockAvailabilityRejected(StockAvailabilityRejectedException exception) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+        problem.setTitle("Stock unavailable");
+        problem.setDetail(exception.getMessage());
+        return problem;
+    }
+
+    @ExceptionHandler(StockAvailabilityUnavailableException.class)
+    ProblemDetail handleStockAvailabilityUnavailable(StockAvailabilityUnavailableException exception) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        problem.setTitle("Stock availability unavailable");
+        problem.setDetail(exception.getMessage());
+        return problem;
+    }
 }

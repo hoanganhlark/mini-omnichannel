@@ -4,6 +4,6 @@ public enum OutboxEventStatus {
     NEW,
     IN_PROGRESS,
     PUBLISHED,
-    FAILED
+    FAILED,
+    PERMANENTLY_FAILED
 }
-

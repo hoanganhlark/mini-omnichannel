@@ -26,6 +26,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/actuator/metrics", "/actuator/metrics/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/stocks/availability").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/stocks").hasRole(ADMIN_ROLE)
                         .requestMatchers(HttpMethod.POST, "/api/stocks/*/reserve", "/api/stocks/*/release").hasRole(ADMIN_ROLE)
                         .anyRequest().authenticated()

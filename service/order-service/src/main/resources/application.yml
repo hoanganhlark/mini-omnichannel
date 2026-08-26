@@ -18,14 +18,28 @@ spring:
         spring.json.trusted.packages: com.omnichannel.*
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.omnichannel.common.kafka.EventEnvelope
+  cloud:
+    openfeign:
+      client:
+        config:
+          stock-service:
+            connectTimeout: ${STOCK_SERVICE_CONNECT_TIMEOUT_MS:1000}
+            readTimeout: ${STOCK_SERVICE_READ_TIMEOUT_MS:2000}
 app:
+  clients:
+    stock-service:
+      url: ${STOCK_SERVICE_URL:http://localhost:8091}
   security:
     oauth2:
       client-id: ${OAUTH2_CLIENT_ID:mini-omnichannel-api}
   outbox:
     batch-size: ${OUTBOX_BATCH_SIZE:50}
     poll-delay: ${OUTBOX_POLL_DELAY:5000}
-    retry-delay: ${OUTBOX_RETRY_DELAY:PT5S}
+    retry:
+      initial-interval: ${OUTBOX_RETRY_INITIAL_INTERVAL:PT5S}
+      multiplier: ${OUTBOX_RETRY_MULTIPLIER:2.0}
+      max-interval: ${OUTBOX_RETRY_MAX_INTERVAL:PT1M}
+      max-attempts: ${OUTBOX_RETRY_MAX_ATTEMPTS:5}
   kafka:
     dead-letter:
       suffix: ${KAFKA_DEAD_LETTER_SUFFIX:.DLT}
@@ -66,3 +80,19 @@ management:
 logging:
   pattern:
     level: "%5p [correlationId=%X{correlationId:-}]"
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      stockService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: ${STOCK_SERVICE_CB_OPEN_DURATION:PT30S}
+        permitted-number-of-calls-in-half-open-state: 2
+  retry:
+    instances:
+      stockService:
+        max-attempts: ${STOCK_SERVICE_RETRY_MAX_ATTEMPTS:3}
+        wait-duration: ${STOCK_SERVICE_RETRY_WAIT_DURATION:200ms}

@@ -33,6 +33,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProcessedEventRepository processedEventRepository;
     private final OrderEventPublisher orderEventPublisher;
+    private final StockAvailabilityService stockAvailabilityService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final Counter ordersCreatedCounter;
     private final Counter ordersConfirmedCounter;
@@ -42,12 +43,14 @@ public class OrderService {
             OrderRepository orderRepository,
             ProcessedEventRepository processedEventRepository,
             OrderEventPublisher orderEventPublisher,
+            StockAvailabilityService stockAvailabilityService,
             ApplicationEventPublisher applicationEventPublisher,
             MeterRegistry meterRegistry
     ) {
         this.orderRepository = orderRepository;
         this.processedEventRepository = processedEventRepository;
         this.orderEventPublisher = orderEventPublisher;
+        this.stockAvailabilityService = stockAvailabilityService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.ordersCreatedCounter = meterRegistry.counter("orders.created");
         this.ordersConfirmedCounter = meterRegistry.counter("orders.confirmed");
@@ -56,6 +59,8 @@ public class OrderService {
 
     @Transactional
     public OrderResponse create(CreateOrderRequest request) {
+        stockAvailabilityService.assertAvailable(request);
+
         Order order = new Order("ORD-" + UUID.randomUUID());
         request.items().forEach(item -> order.addItem(new OrderItem(
                 item.productCode(),

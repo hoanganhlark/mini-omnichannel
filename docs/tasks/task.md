@@ -1,5 +1,7 @@
-# Phase 19 - Dockerize Applications
+# Task
 
-- [x] Ticket 19.1 - Add Dockerfile for each service.
-- [x] Ticket 19.2 - Extend Docker Compose to run application services with local infrastructure.
-- [x] Ticket 19.3 - Add local E2E verification steps.
+- [x] Check existing code convention
+- [x] Check reusable methods/classes
+- [x] Confirm unclear requirements
+- [x] Implement changes
+- [x] Review code quality
