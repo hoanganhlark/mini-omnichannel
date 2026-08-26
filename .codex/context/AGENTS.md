@@ -21,6 +21,8 @@
 - **Logging:** No logging convention observed yet; add logging only when useful for the requested behavior.
 - **Transaction Scope:** Put transactions on service methods with `@Transactional`; use `readOnly = true` for queries.
 - **Constants & Enums:** Domain states are enums in `entity` packages, e.g. `OrderStatus`, `NotificationType`.
+- **Common Functionality:** Implement reusable cross-feature behavior in common packages instead of duplicating it inside feature packages.
+- **Configuration Values:** Put feature configuration values in the appropriate `application.yml` file and bind/read them from configuration; avoid hard-coded config values in code.
 - **Mini Omnichannel Progress:** Before continuing work from `docs/mini-omnichanel.md`, check `docs/mini-omnichanel-implementation-log.md` for the last implemented phase/ticket. After implementing a phase/ticket from that doc, update the log with only the latest implemented phase/ticket and goal so the next task knows where to continue.
 
 ## 4. Reusable Core Classes
