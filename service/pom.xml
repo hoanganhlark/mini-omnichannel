@@ -14,9 +14,9 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>common-web</module>
-        <module>common-security</module>
-        <module>common-kafka</module>
+        <module>common-core/common-web</module>
+        <module>common-core/common-security</module>
+        <module>common-core/common-kafka</module>
         <module>order-service</module>
         <module>stock-service</module>
         <module>notification-service</module>

@@ -11,6 +11,7 @@
         <option value="$PROJECT_DIR$/service/common-web/pom.xml" />
         <option value="$PROJECT_DIR$/service/common-security/pom.xml" />
         <option value="$PROJECT_DIR$/service/pom.xml" />
+        <option value="$PROJECT_DIR$/service/common-core/common-kafka/pom.xml" />
       </list>
     </option>
   </component>
