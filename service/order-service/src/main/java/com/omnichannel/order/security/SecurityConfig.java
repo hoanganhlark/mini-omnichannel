@@ -17,6 +17,15 @@ public class SecurityConfig {
 
     private static final String CUSTOMER_ROLE = "CUSTOMER";
     private static final String ADMIN_ROLE = "ADMIN";
+    private static final String[] PUBLIC_ENDPOINTS = {
+            "/actuator/health",
+            "/actuator/health/**",
+            "/actuator/metrics",
+            "/actuator/metrics/**",
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html"
+    };
 
     @Bean
     SecurityFilterChain securityFilterChain(
@@ -26,7 +35,7 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/actuator/health", "/actuator/metrics", "/actuator/metrics/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/orders").hasRole(CUSTOMER_ROLE)
                         .requestMatchers(HttpMethod.GET, "/api/orders/*").hasRole(CUSTOMER_ROLE)
                         .requestMatchers(HttpMethod.POST, "/api/orders/*/cancel").hasRole(CUSTOMER_ROLE)
