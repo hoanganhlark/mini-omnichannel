@@ -98,9 +98,9 @@ variable "eks_node_max_size" {
 }
 
 variable "rds_engine_version" {
-  description = "PostgreSQL engine version for the learning RDS instance."
+  description = "PostgreSQL engine version for the learning RDS instance. Leave null to use the AWS default supported minor version in the selected region."
   type        = string
-  default     = "16.4"
+  default     = null
 }
 
 variable "rds_instance_class" {
