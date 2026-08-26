@@ -46,3 +46,22 @@ aws ecr describe-images --region $region --repository-name mini-omnichannel-orde
 aws ecr describe-images --region $region --repository-name mini-omnichannel-stock
 aws ecr describe-images --region $region --repository-name mini-omnichannel-notification
 ```
+
+## Phase 25 EKS
+
+Terraform creates a small EKS cluster, one managed node group, and the `omnichannel` namespace. To keep the learning environment cost-conscious, the node group is intentionally minimal and should not be left running when it is not being used. The default Kubernetes version uses standard EKS support to avoid extended-support charges.
+
+Because NAT Gateway is disabled by default, worker nodes are placed in public subnets unless `enable_nat_gateway = true`. If NAT is enabled for an exercise, nodes move to private subnets and can still pull images from ECR through outbound NAT.
+
+Configure local `kubectl` access after `terraform apply`:
+
+```powershell
+$region = terraform output -raw aws_region
+$clusterName = terraform output -raw eks_cluster_name
+
+aws eks update-kubeconfig --region $region --name $clusterName
+kubectl get nodes
+kubectl get namespace omnichannel
+```
+
+When finished with the exercise, scale down or destroy the cluster to avoid ongoing EKS and EC2 charges.

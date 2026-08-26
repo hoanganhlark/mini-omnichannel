@@ -66,3 +66,33 @@ variable "ecr_force_delete" {
   type        = bool
   default     = true
 }
+
+variable "eks_cluster_version" {
+  description = "Kubernetes version for the learning EKS cluster. Use a standard-support version to avoid extended-support charges."
+  type        = string
+  default     = "1.34"
+}
+
+variable "eks_node_instance_types" {
+  description = "Instance types for the single managed EKS node group."
+  type        = list(string)
+  default     = ["t3.small"]
+}
+
+variable "eks_node_desired_size" {
+  description = "Desired number of worker nodes for the learning EKS node group."
+  type        = number
+  default     = 2
+}
+
+variable "eks_node_min_size" {
+  description = "Minimum number of worker nodes for the learning EKS node group."
+  type        = number
+  default     = 1
+}
+
+variable "eks_node_max_size" {
+  description = "Maximum number of worker nodes for the learning EKS node group."
+  type        = number
+  default     = 2
+}

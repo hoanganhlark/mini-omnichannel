@@ -14,3 +14,7 @@
 - [x] Implement PHASE 23.5 - Security Groups
 - [x] Implement PHASE 24.1 - Create Repositories
 - [x] Document PHASE 24.2 - Push Images
+- [x] Implement PHASE 25.1 - Create EKS Cluster
+- [x] Implement PHASE 25.2 - Worker Nodes
+- [x] Document PHASE 25.3 - Configure kubectl
+- [x] Implement PHASE 25.4 - Create Namespace

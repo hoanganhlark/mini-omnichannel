@@ -44,3 +44,18 @@ output "ecr_repository_urls" {
     for service, repository in aws_ecr_repository.service : service => repository.repository_url
   }
 }
+
+output "eks_cluster_name" {
+  description = "Name of the learning EKS cluster."
+  value       = aws_eks_cluster.main.name
+}
+
+output "eks_cluster_endpoint" {
+  description = "Endpoint for the learning EKS cluster API server."
+  value       = aws_eks_cluster.main.endpoint
+}
+
+output "eks_node_group_name" {
+  description = "Name of the single managed EKS node group."
+  value       = aws_eks_node_group.main.node_group_name
+}
