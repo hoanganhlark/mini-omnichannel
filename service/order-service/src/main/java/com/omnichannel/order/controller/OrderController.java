@@ -1,5 +1,6 @@
 package com.omnichannel.order.controller;
 
+import com.omnichannel.common.web.PageResponse;
 import com.omnichannel.order.dto.CreateOrderRequest;
 import com.omnichannel.order.dto.OrderResponse;
 import com.omnichannel.order.dto.OrderSearchRequest;
@@ -7,7 +8,6 @@ import com.omnichannel.order.dto.OrderSearchResponse;
 import com.omnichannel.order.service.OrderService;
 import com.omnichannel.order.service.OrderSearchService;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -40,7 +40,7 @@ public class OrderController {
     }
 
     @GetMapping("/search")
-    ResponseEntity<Page<OrderSearchResponse>> search(@Valid @ModelAttribute OrderSearchRequest request) {
+    ResponseEntity<PageResponse<OrderSearchResponse>> search(@Valid @ModelAttribute OrderSearchRequest request) {
         return ResponseEntity.ok(orderSearchService.search(request));
     }
 

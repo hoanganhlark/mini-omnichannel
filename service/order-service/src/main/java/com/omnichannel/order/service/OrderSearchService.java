@@ -4,11 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.omnichannel.common.web.PageResponse;
 import com.omnichannel.order.document.OrderSearchDocument;
 import com.omnichannel.order.dto.OrderSearchRequest;
 import com.omnichannel.order.dto.OrderSearchResponse;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
@@ -41,7 +40,7 @@ public class OrderSearchService {
     }
 
     @Transactional(readOnly = true)
-    public Page<OrderSearchResponse> search(OrderSearchRequest request) {
+    public PageResponse<OrderSearchResponse> search(OrderSearchRequest request) {
         Pageable pageable = PageRequest.of(request.pageOrDefault(), request.sizeOrDefault());
         StringQuery query = new StringQuery(buildQuery(request));
         query.setPageable(pageable);
@@ -52,7 +51,7 @@ public class OrderSearchService {
                 .map(OrderSearchResponse::from)
                 .toList();
 
-        return new PageImpl<>(responses, pageable, searchHits.getTotalHits());
+        return PageResponse.of(responses, request.pageOrDefault(), request.sizeOrDefault(), searchHits.getTotalHits());
     }
 
     private String buildQuery(OrderSearchRequest request) {
@@ -60,12 +59,7 @@ public class OrderSearchService {
         ArrayNode filters = objectMapper.createArrayNode();
 
         if (StringUtils.hasText(request.keyword())) {
-            ObjectNode keywordQuery = query.putObject("bool");
-            ArrayNode should = keywordQuery.putArray("should");
-            should.add(wildcardQuery(FIELD_ORDER_NUMBER_KEYWORD, request.keyword()));
-            should.add(wildcardQuery(FIELD_PRODUCT_CODES, request.keyword()));
-            keywordQuery.put("minimum_should_match", 1);
-            filters.add(keywordQuery);
+            filters.add(keywordQuery(request.keyword()));
         }
 
         if (request.status() != null) {
@@ -120,6 +114,16 @@ public class OrderSearchService {
         ObjectNode fieldQuery = wildcard.putObject(field);
         fieldQuery.put("value", "*" + value.toLowerCase() + "*");
         fieldQuery.put("case_insensitive", true);
+        return query;
+    }
+
+    private ObjectNode keywordQuery(String value) {
+        ObjectNode query = objectMapper.createObjectNode();
+        ObjectNode bool = query.putObject("bool");
+        ArrayNode should = bool.putArray("should");
+        should.add(wildcardQuery(FIELD_ORDER_NUMBER_KEYWORD, value));
+        should.add(wildcardQuery(FIELD_PRODUCT_CODES, value));
+        bool.put("minimum_should_match", 1);
         return query;
     }
 
