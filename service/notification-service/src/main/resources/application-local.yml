@@ -3,3 +3,15 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5436/sc-notification}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8088/realms/mini-omnichannel}
+
+app:
+  security:
+    oauth2:
+      token-url: ${JWT_TOKEN_URL:http://localhost:8088/realms/mini-omnichannel/protocol/openid-connect/token}
