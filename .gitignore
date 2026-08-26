@@ -38,6 +38,19 @@ build/
 !.env.example
 *.log
 
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.hcl
+
 # OS files
 .DS_Store
 Thumbs.db
