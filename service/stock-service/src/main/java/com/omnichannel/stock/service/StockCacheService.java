@@ -2,25 +2,24 @@ package com.omnichannel.stock.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omnichannel.stock.config.StockCacheProperties;
 import com.omnichannel.stock.dto.StockResponse;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.util.Optional;
 
 @Service
 public class StockCacheService {
 
-    private static final String STOCK_KEY_PREFIX = "stock:";
-    private static final Duration STOCK_TTL = Duration.ofMinutes(5);
-
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final StockCacheProperties properties;
 
-    public StockCacheService(StringRedisTemplate redisTemplate) {
+    public StockCacheService(StringRedisTemplate redisTemplate, StockCacheProperties properties) {
         this.redisTemplate = redisTemplate;
+        this.properties = properties;
     }
 
     public Optional<StockResponse> get(String productCode) {
@@ -41,7 +40,7 @@ public class StockCacheService {
             redisTemplate.opsForValue().set(
                     stockKey(stockResponse.productCode()),
                     objectMapper.writeValueAsString(stockResponse),
-                    STOCK_TTL
+                    properties.ttl()
             );
         } catch (DataAccessException | JsonProcessingException exception) {
             evict(stockResponse.productCode());
@@ -57,6 +56,6 @@ public class StockCacheService {
     }
 
     private String stockKey(String productCode) {
-        return STOCK_KEY_PREFIX + productCode;
+        return properties.keyPrefix() + productCode;
     }
 }

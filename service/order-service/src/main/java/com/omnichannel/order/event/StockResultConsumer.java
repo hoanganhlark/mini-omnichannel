@@ -17,7 +17,7 @@ public class StockResultConsumer {
         this.orderService = orderService;
     }
 
-    @KafkaListener(topics = "${app.kafka.topics.stock-events}", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "${app.kafka.topics.stock-events.name}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
         CorrelationIdContext.set(event.correlationId());
         MDC.put(CorrelationIdFilter.MDC_KEY, event.correlationId().toString());

@@ -41,7 +41,7 @@ public class OrderCreatedConsumer {
         this.stockReservationFailedCounter = meterRegistry.counter("stock.reservation.failed");
     }
 
-    @KafkaListener(topics = "${app.kafka.topics.order-events}", groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = "${app.kafka.topics.order-events.name}", groupId = "${spring.kafka.consumer.group-id}")
     public void consume(EventEnvelope event) {
         if (!OrderEventType.ORDER_CREATED.equals(event.eventType())
                 && !OrderEventType.ORDER_CANCELLATION_REQUESTED.equals(event.eventType())) {

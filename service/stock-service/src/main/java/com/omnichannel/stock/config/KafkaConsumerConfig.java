@@ -1,5 +1,6 @@
 package com.omnichannel.stock.config;
 
+import com.omnichannel.common.kafka.CommonKafkaProperties;
 import com.omnichannel.common.kafka.EventEnvelope;
 import com.omnichannel.common.kafka.KafkaListenerConfigSupport;
 import com.omnichannel.stock.exception.InsufficientStockException;
@@ -27,10 +28,14 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, EventEnvelope> kafkaTemplate) {
+    public DefaultErrorHandler kafkaErrorHandler(
+            KafkaTemplate<String, EventEnvelope> kafkaTemplate,
+            CommonKafkaProperties properties
+    ) {
         return KafkaListenerConfigSupport.errorHandler(
                 kafkaTemplate,
                 LOGGER,
+                properties,
                 IllegalArgumentException.class,
                 InsufficientStockException.class,
                 ProductStockNotFoundException.class

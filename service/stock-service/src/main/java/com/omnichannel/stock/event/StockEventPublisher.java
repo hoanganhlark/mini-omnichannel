@@ -20,7 +20,7 @@ public class StockEventPublisher {
 
     public StockEventPublisher(
             OutboxService outboxService,
-            @Value("${app.kafka.topics.stock-events}") String stockEventsTopic
+            @Value("${app.kafka.topics.stock-events.name}") String stockEventsTopic
     ) {
         this.outboxService = outboxService;
         this.stockEventsTopic = stockEventsTopic;

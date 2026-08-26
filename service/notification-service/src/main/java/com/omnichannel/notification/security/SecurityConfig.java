@@ -34,7 +34,7 @@ public class SecurityConfig {
 
     @Bean
     Converter<Jwt, AbstractAuthenticationToken> jwtAuthenticationConverter(
-            @Value("${app.security.oauth2.client-id:mini-omnichannel-api}") String clientId
+            @Value("${app.security.oauth2.client-id}") String clientId
     ) {
         return KeycloakJwtAuthenticationConverterFactory.create(clientId);
     }

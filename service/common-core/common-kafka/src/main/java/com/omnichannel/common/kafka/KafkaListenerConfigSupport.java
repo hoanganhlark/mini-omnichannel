@@ -20,12 +20,6 @@ import java.net.SocketTimeoutException;
 
 public final class KafkaListenerConfigSupport {
 
-    public static final int DEFAULT_MAX_RETRIES = 3;
-    public static final long DEFAULT_INITIAL_INTERVAL_MS = 1_000L;
-    public static final double DEFAULT_MULTIPLIER = 2.0;
-    public static final long DEFAULT_MAX_INTERVAL_MS = 4_000L;
-    private static final String DEAD_LETTER_TOPIC_SUFFIX = ".DLT";
-
     private KafkaListenerConfigSupport() {
     }
 
@@ -44,14 +38,19 @@ public final class KafkaListenerConfigSupport {
     public static DefaultErrorHandler errorHandler(
             KafkaTemplate<String, EventEnvelope> kafkaTemplate,
             Logger logger,
+            CommonKafkaProperties properties,
             Class<? extends Exception>... notRetryableExceptions
     ) {
-        ExponentialBackOffWithMaxRetries backOff = new ExponentialBackOffWithMaxRetries(DEFAULT_MAX_RETRIES);
-        backOff.setInitialInterval(DEFAULT_INITIAL_INTERVAL_MS);
-        backOff.setMultiplier(DEFAULT_MULTIPLIER);
-        backOff.setMaxInterval(DEFAULT_MAX_INTERVAL_MS);
+        CommonKafkaProperties.Retry retry = properties.listener().retry();
+        ExponentialBackOffWithMaxRetries backOff = new ExponentialBackOffWithMaxRetries(retry.maxRetries());
+        backOff.setInitialInterval(retry.initialInterval().toMillis());
+        backOff.setMultiplier(retry.multiplier());
+        backOff.setMaxInterval(retry.maxInterval().toMillis());
 
-        DefaultErrorHandler errorHandler = new DefaultErrorHandler(deadLetterRecoverer(kafkaTemplate, logger), backOff);
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(
+                deadLetterRecoverer(kafkaTemplate, logger, properties),
+                backOff
+        );
         errorHandler.defaultFalse();
         errorHandler.addRetryableExceptions(
                 CannotGetJdbcConnectionException.class,
@@ -68,15 +67,21 @@ public final class KafkaListenerConfigSupport {
 
     private static DeadLetterPublishingRecoverer deadLetterRecoverer(
             KafkaTemplate<String, EventEnvelope> kafkaTemplate,
-            Logger logger
+            Logger logger,
+            CommonKafkaProperties properties
     ) {
         return new DeadLetterPublishingRecoverer(kafkaTemplate, (record, exception) -> {
-            logDeadLetter(logger, record, exception);
-            return new TopicPartition(record.topic() + DEAD_LETTER_TOPIC_SUFFIX, record.partition());
+            logDeadLetter(logger, record, exception, properties.listener().retry().maxRetries());
+            return new TopicPartition(record.topic() + properties.deadLetter().suffix(), record.partition());
         });
     }
 
-    private static void logDeadLetter(Logger logger, ConsumerRecord<?, ?> record, Exception exception) {
+    private static void logDeadLetter(
+            Logger logger,
+            ConsumerRecord<?, ?> record,
+            Exception exception,
+            int maxRetries
+    ) {
         Object value = record.value();
         if (value instanceof EventEnvelope event) {
             logger.error(
@@ -85,7 +90,7 @@ public final class KafkaListenerConfigSupport {
                     event.orderNumber(),
                     event.correlationId(),
                     exception.getClass().getName(),
-                    DEFAULT_MAX_RETRIES
+                    maxRetries
             );
             return;
         }
@@ -96,7 +101,7 @@ public final class KafkaListenerConfigSupport {
                 record.partition(),
                 record.offset(),
                 exception.getClass().getName(),
-                DEFAULT_MAX_RETRIES
+                maxRetries
         );
     }
 }

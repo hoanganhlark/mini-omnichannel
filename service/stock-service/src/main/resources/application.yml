@@ -20,15 +20,39 @@ spring:
         spring.json.value.default.type: com.omnichannel.common.kafka.EventEnvelope
 app:
   simulate-stock-failure: ${APP_SIMULATE_STOCK_FAILURE:false}
+  security:
+    oauth2:
+      client-id: ${OAUTH2_CLIENT_ID:mini-omnichannel-api}
+  stock:
+    cache:
+      key-prefix: "${STOCK_CACHE_KEY_PREFIX:stock:}"
+      ttl: ${STOCK_CACHE_TTL:PT5M}
   outbox:
     batch-size: ${OUTBOX_BATCH_SIZE:50}
     poll-delay: ${OUTBOX_POLL_DELAY:5000}
     retry-delay: ${OUTBOX_RETRY_DELAY:PT5S}
   kafka:
+    dead-letter:
+      suffix: ${KAFKA_DEAD_LETTER_SUFFIX:.DLT}
+    listener:
+      retry:
+        max-retries: ${KAFKA_LISTENER_RETRY_MAX_RETRIES:3}
+        initial-interval: ${KAFKA_LISTENER_RETRY_INITIAL_INTERVAL:PT1S}
+        multiplier: ${KAFKA_LISTENER_RETRY_MULTIPLIER:2.0}
+        max-interval: ${KAFKA_LISTENER_RETRY_MAX_INTERVAL:PT4S}
     topics:
-      order-events: order-events
-      stock-events: stock-events
-      notification-events: notification-events
+      order-events:
+        name: order-events
+        partitions: ${KAFKA_TOPIC_ORDER_EVENTS_PARTITIONS:3}
+        replicas: ${KAFKA_TOPIC_ORDER_EVENTS_REPLICAS:1}
+      stock-events:
+        name: stock-events
+        partitions: ${KAFKA_TOPIC_STOCK_EVENTS_PARTITIONS:3}
+        replicas: ${KAFKA_TOPIC_STOCK_EVENTS_REPLICAS:1}
+      notification-events:
+        name: notification-events
+        partitions: ${KAFKA_TOPIC_NOTIFICATION_EVENTS_PARTITIONS:1}
+        replicas: ${KAFKA_TOPIC_NOTIFICATION_EVENTS_REPLICAS:1}
 
 springdoc:
   swagger-ui:

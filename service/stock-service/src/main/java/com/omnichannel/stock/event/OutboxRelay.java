@@ -35,8 +35,8 @@ public class OutboxRelay {
             OutboxEventRepository outboxEventRepository,
             KafkaTemplate<String, EventEnvelope> kafkaTemplate,
             ObjectMapper objectMapper,
-            @Value("${app.outbox.batch-size:50}") int batchSize,
-            @Value("${app.outbox.retry-delay:PT5S}") Duration retryDelay
+            @Value("${app.outbox.batch-size}") int batchSize,
+            @Value("${app.outbox.retry-delay}") Duration retryDelay
     ) {
         this.outboxEventRepository = outboxEventRepository;
         this.kafkaTemplate = kafkaTemplate;
@@ -45,7 +45,7 @@ public class OutboxRelay {
         this.retryDelay = retryDelay;
     }
 
-    @Scheduled(fixedDelayString = "${app.outbox.poll-delay:5000}")
+    @Scheduled(fixedDelayString = "${app.outbox.poll-delay}")
     @Transactional
     public void publishPending() {
         publishBatch();

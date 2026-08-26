@@ -1,5 +1,6 @@
 package com.omnichannel.notification.config;
 
+import com.omnichannel.common.kafka.CommonKafkaProperties;
 import com.omnichannel.common.kafka.EventEnvelope;
 import com.omnichannel.common.kafka.KafkaListenerConfigSupport;
 import org.slf4j.Logger;
@@ -25,10 +26,14 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public DefaultErrorHandler kafkaErrorHandler(KafkaTemplate<String, EventEnvelope> kafkaTemplate) {
+    public DefaultErrorHandler kafkaErrorHandler(
+            KafkaTemplate<String, EventEnvelope> kafkaTemplate,
+            CommonKafkaProperties properties
+    ) {
         return KafkaListenerConfigSupport.errorHandler(
                 kafkaTemplate,
                 LOGGER,
+                properties,
                 IllegalArgumentException.class
         );
     }

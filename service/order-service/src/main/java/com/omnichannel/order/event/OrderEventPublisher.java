@@ -24,7 +24,7 @@ public class OrderEventPublisher {
 
     public OrderEventPublisher(
             OutboxService outboxService,
-            @Value("${app.kafka.topics.order-events}") String orderEventsTopic
+            @Value("${app.kafka.topics.order-events.name}") String orderEventsTopic
     ) {
         this.outboxService = outboxService;
         this.orderEventsTopic = orderEventsTopic;
