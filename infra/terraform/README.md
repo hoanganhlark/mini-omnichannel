@@ -127,3 +127,34 @@ kubectl -n omnichannel get ingress
 ```
 
 The AWS values expose only `order-service` through an ALB ingress. Use the assigned ingress hostname to test `POST /api/orders` from your computer.
+
+## Phase 31 CloudWatch
+
+Terraform creates a CloudWatch application log group and deploys Fluent Bit in the `amazon-cloudwatch` namespace. Fluent Bit tails containers from the `omnichannel` namespace and publishes them to:
+
+```powershell
+terraform -chdir=infra/terraform output -raw cloudwatch_application_log_group_name
+```
+
+Verify the log collector:
+
+```powershell
+kubectl -n amazon-cloudwatch get pods
+kubectl -n amazon-cloudwatch logs daemonset/fluent-bit
+aws logs describe-log-streams --region $(terraform -chdir=infra/terraform output -raw aws_region) --log-group-name $(terraform -chdir=infra/terraform output -raw cloudwatch_application_log_group_name)
+```
+
+To trace an order, create an order through the public endpoint and search CloudWatch for the returned `orderNumber`:
+
+```powershell
+$region = terraform -chdir=infra/terraform output -raw aws_region
+$logGroup = terraform -chdir=infra/terraform output -raw cloudwatch_application_log_group_name
+aws logs filter-log-events --region $region --log-group-name $logGroup --filter-pattern '"ORD-"'
+```
+
+Troubleshooting exercise:
+
+1. Temporarily set one service `DB_URL` in `infra/helm/mini-omnichannel/values-aws.yaml` to an invalid host.
+2. Run `helm upgrade --install mini-omnichannel infra/helm/mini-omnichannel -f infra/helm/mini-omnichannel/values-aws.yaml --namespace omnichannel`.
+3. Observe `kubectl -n omnichannel get pods`, `kubectl -n omnichannel describe pod <pod>`, and CloudWatch logs for datasource connection failures.
+4. Restore the correct RDS endpoint and upgrade the release again.

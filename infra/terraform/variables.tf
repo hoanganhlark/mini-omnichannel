@@ -168,3 +168,15 @@ variable "redis_node_type" {
   type        = string
   default     = "cache.t4g.micro"
 }
+
+variable "cloudwatch_application_log_retention_days" {
+  description = "Retention in days for EKS application container logs."
+  type        = number
+  default     = 7
+}
+
+variable "fluent_bit_image" {
+  description = "Fluent Bit image used to ship omnichannel namespace container logs to CloudWatch."
+  type        = string
+  default     = "public.ecr.aws/aws-observability/aws-for-fluent-bit:stable"
+}

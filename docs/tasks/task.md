@@ -32,3 +32,5 @@
 - [x] Implement PHASE 29.3 - Notification Service Deployment
 - [x] Implement PHASE 30.1 - Kubernetes Ingress / AWS Load Balancer
 - [x] Document PHASE 30.2 - Test Public Endpoint
+- [x] Implement PHASE 31.1 - Container Logs
+- [x] Document PHASE 31.2 - Troubleshooting Exercise

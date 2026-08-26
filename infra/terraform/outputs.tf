@@ -89,3 +89,8 @@ output "redis_port" {
   description = "Private ElastiCache Redis port."
   value       = aws_elasticache_replication_group.redis.port
 }
+
+output "cloudwatch_application_log_group_name" {
+  description = "CloudWatch log group receiving application container logs."
+  value       = aws_cloudwatch_log_group.eks_application.name
+}
