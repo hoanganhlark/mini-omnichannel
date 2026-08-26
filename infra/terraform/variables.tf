@@ -15,3 +15,48 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "vpc_cidr" {
+  description = "CIDR block for the learning VPC."
+  type        = string
+  default     = "10.0.0.0/16"
+}
+
+variable "availability_zones" {
+  description = "Two availability zones used by public and private subnets."
+  type        = list(string)
+  default     = ["ap-southeast-1a", "ap-southeast-1b"]
+
+  validation {
+    condition     = length(var.availability_zones) == 2
+    error_message = "Exactly two availability zones are required for this learning environment."
+  }
+}
+
+variable "public_subnet_cidrs" {
+  description = "CIDR blocks for the two public subnets."
+  type        = list(string)
+  default     = ["10.0.0.0/24", "10.0.1.0/24"]
+
+  validation {
+    condition     = length(var.public_subnet_cidrs) == 2
+    error_message = "Exactly two public subnet CIDR blocks are required."
+  }
+}
+
+variable "private_subnet_cidrs" {
+  description = "CIDR blocks for the two private subnets."
+  type        = list(string)
+  default     = ["10.0.10.0/24", "10.0.11.0/24"]
+
+  validation {
+    condition     = length(var.private_subnet_cidrs) == 2
+    error_message = "Exactly two private subnet CIDR blocks are required."
+  }
+}
+
+variable "enable_nat_gateway" {
+  description = "Create a single NAT Gateway for private subnet outbound internet access. Keep false by default to control learning environment cost."
+  type        = bool
+  default     = false
+}
