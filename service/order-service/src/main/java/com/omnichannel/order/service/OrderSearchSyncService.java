@@ -4,9 +4,9 @@ import com.omnichannel.order.document.OrderSearchDocument;
 import com.omnichannel.order.event.OrderSearchSyncRequestedEvent;
 import com.omnichannel.order.exception.OrderNotFoundException;
 import com.omnichannel.order.repository.OrderRepository;
-import com.omnichannel.order.repository.OrderSearchRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +19,11 @@ public class OrderSearchSyncService {
     private static final Logger LOGGER = LoggerFactory.getLogger(OrderSearchSyncService.class);
 
     private final OrderRepository orderRepository;
-    private final OrderSearchRepository orderSearchRepository;
+    private final ElasticsearchOperations elasticsearchOperations;
 
-    public OrderSearchSyncService(OrderRepository orderRepository, OrderSearchRepository orderSearchRepository) {
+    public OrderSearchSyncService(OrderRepository orderRepository, ElasticsearchOperations elasticsearchOperations) {
         this.orderRepository = orderRepository;
-        this.orderSearchRepository = orderSearchRepository;
+        this.elasticsearchOperations = elasticsearchOperations;
     }
 
     @Async
@@ -45,13 +45,13 @@ public class OrderSearchSyncService {
         OrderSearchDocument document = orderRepository.findByOrderNumber(orderNumber)
                 .map(OrderSearchDocument::from)
                 .orElseThrow(() -> new OrderNotFoundException(orderNumber));
-        orderSearchRepository.save(document);
+        elasticsearchOperations.save(document);
     }
 
     @Transactional(readOnly = true)
     public void reindexAll() {
         orderRepository.findAll().stream()
                 .map(OrderSearchDocument::from)
-                .forEach(orderSearchRepository::save);
+                .forEach(elasticsearchOperations::save);
     }
 }
