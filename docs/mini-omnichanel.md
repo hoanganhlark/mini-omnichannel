@@ -2256,7 +2256,12 @@ stock-service
 notification-service
 postgres
 kafka
+kafka-ui
 redis
+redis-insight
+elasticsearch
+kibana
+keycloak
 ```
 
 One command:
@@ -2397,6 +2402,10 @@ Values do not need sophisticated tuning.
 
 # PHASE 21 — Helm
 
+Goal:
+
+> Replace the hand-written application manifests from Phase 20 with a reusable Helm chart while keeping local infrastructure in Docker Compose for now.
+
 ---
 
 [Back to top](#top)
@@ -2420,6 +2429,25 @@ environment
 resources
 ```
 
+The chart should still support:
+
+```text
+readinessProbe
+livenessProbe
+ConfigMap values
+Secret values
+```
+
+For local Kubernetes, point application configuration at the Docker Compose infrastructure:
+
+```text
+PostgreSQL: host.docker.internal:5436
+Kafka: host.docker.internal:9093
+Redis: host.docker.internal:6379
+Elasticsearch: host.docker.internal:9200
+Keycloak: host.docker.internal:8088
+```
+
 ---
 
 [Back to top](#top)
@@ -2440,6 +2468,25 @@ Goal:
 ```text
 same chart
 different configuration
+```
+
+Local values should use locally built images:
+
+```text
+mini-omnichannel/order-service:local
+mini-omnichannel/stock-service:local
+mini-omnichannel/notification-service:local
+```
+
+AWS values should keep placeholders for:
+
+```text
+ECR image repositories
+RDS endpoints
+MSK bootstrap servers
+ElastiCache endpoint
+JWT issuer/JWK/token endpoints
+existing Kubernetes Secrets for DB credentials
 ```
 
 ---

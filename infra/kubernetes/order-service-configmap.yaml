@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-service-config
+  namespace: omnichannel
+data:
+  SPRING_PROFILES_ACTIVE: docker
+  DB_URL: jdbc:postgresql://host.docker.internal:5436/sc-order
+  KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9093
+  ELASTICSEARCH_URIS: http://host.docker.internal:9200
+  STOCK_SERVICE_URL: http://stock-service:8091
+  JWT_ISSUER_URI: http://host.docker.internal:8088/realms/mini-omnichannel
+  JWT_JWK_SET_URI: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/certs
+  JWT_TOKEN_URL: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/token
+  MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+  JAVA_OPTS: -XX:MaxRAMPercentage=75.0
