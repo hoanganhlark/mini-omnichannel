@@ -1,0 +1,69 @@
+namespaceOverride: omnichannel
+
+applications:
+  order-service:
+    replicaCount: 1
+    image:
+      repository: mini-omnichannel/order-service
+      tag: local
+    service:
+      port: 8090
+    containerPort: 8090
+    env:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://host.docker.internal:5436/sc-order
+      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9093
+      ELASTICSEARCH_URIS: http://host.docker.internal:9200
+      STOCK_SERVICE_URL: http://stock-service:8091
+      JWT_ISSUER_URI: http://host.docker.internal:8088/realms/mini-omnichannel
+      JWT_JWK_SET_URI: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/certs
+      JWT_TOKEN_URL: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/token
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0
+    secretEnv:
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+
+  stock-service:
+    replicaCount: 1
+    image:
+      repository: mini-omnichannel/stock-service
+      tag: local
+    service:
+      port: 8091
+    containerPort: 8091
+    env:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://host.docker.internal:5436/sc-stock
+      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9093
+      REDIS_HOST: host.docker.internal
+      REDIS_PORT: "6379"
+      JWT_ISSUER_URI: http://host.docker.internal:8088/realms/mini-omnichannel
+      JWT_JWK_SET_URI: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/certs
+      JWT_TOKEN_URL: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/token
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0
+    secretEnv:
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+
+  notification-service:
+    replicaCount: 1
+    image:
+      repository: mini-omnichannel/notification-service
+      tag: local
+    service:
+      port: 8092
+    containerPort: 8092
+    env:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://host.docker.internal:5436/sc-notification
+      KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9093
+      JWT_ISSUER_URI: http://host.docker.internal:8088/realms/mini-omnichannel
+      JWT_JWK_SET_URI: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/certs
+      JWT_TOKEN_URL: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/token
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0
+    secretEnv:
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres

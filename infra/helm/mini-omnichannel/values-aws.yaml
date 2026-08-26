@@ -1,0 +1,72 @@
+namespaceOverride: omnichannel
+
+defaults:
+  replicaCount: 2
+  image:
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+applications:
+  order-service:
+    image:
+      repository: 000000000000.dkr.ecr.ap-southeast-1.amazonaws.com/mini-omnichannel-order
+      tag: 0.0.1
+    service:
+      port: 8090
+    containerPort: 8090
+    env:
+      SPRING_PROFILES_ACTIVE: aws
+      DB_URL: jdbc:postgresql://rds-endpoint.example.amazonaws.com:5432/sc-order
+      KAFKA_BOOTSTRAP_SERVERS: b-1.msk.example.amazonaws.com:9092,b-2.msk.example.amazonaws.com:9092
+      ELASTICSEARCH_URIS: http://opensearch-endpoint.example.amazonaws.com
+      STOCK_SERVICE_URL: http://stock-service:8091
+      JWT_ISSUER_URI: https://issuer.example.com/realms/mini-omnichannel
+      JWT_JWK_SET_URI: https://issuer.example.com/realms/mini-omnichannel/protocol/openid-connect/certs
+      JWT_TOKEN_URL: https://issuer.example.com/realms/mini-omnichannel/protocol/openid-connect/token
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0
+    existingSecret: order-service-db-secret
+
+  stock-service:
+    image:
+      repository: 000000000000.dkr.ecr.ap-southeast-1.amazonaws.com/mini-omnichannel-stock
+      tag: 0.0.1
+    service:
+      port: 8091
+    containerPort: 8091
+    env:
+      SPRING_PROFILES_ACTIVE: aws
+      DB_URL: jdbc:postgresql://rds-endpoint.example.amazonaws.com:5432/sc-stock
+      KAFKA_BOOTSTRAP_SERVERS: b-1.msk.example.amazonaws.com:9092,b-2.msk.example.amazonaws.com:9092
+      REDIS_HOST: elasticache-endpoint.example.cache.amazonaws.com
+      REDIS_PORT: "6379"
+      JWT_ISSUER_URI: https://issuer.example.com/realms/mini-omnichannel
+      JWT_JWK_SET_URI: https://issuer.example.com/realms/mini-omnichannel/protocol/openid-connect/certs
+      JWT_TOKEN_URL: https://issuer.example.com/realms/mini-omnichannel/protocol/openid-connect/token
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0
+    existingSecret: stock-service-db-secret
+
+  notification-service:
+    image:
+      repository: 000000000000.dkr.ecr.ap-southeast-1.amazonaws.com/mini-omnichannel-notification
+      tag: 0.0.1
+    service:
+      port: 8092
+    containerPort: 8092
+    env:
+      SPRING_PROFILES_ACTIVE: aws
+      DB_URL: jdbc:postgresql://rds-endpoint.example.amazonaws.com:5432/sc-notification
+      KAFKA_BOOTSTRAP_SERVERS: b-1.msk.example.amazonaws.com:9092,b-2.msk.example.amazonaws.com:9092
+      JWT_ISSUER_URI: https://issuer.example.com/realms/mini-omnichannel
+      JWT_JWK_SET_URI: https://issuer.example.com/realms/mini-omnichannel/protocol/openid-connect/certs
+      JWT_TOKEN_URL: https://issuer.example.com/realms/mini-omnichannel/protocol/openid-connect/token
+      MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0
+    existingSecret: notification-service-db-secret

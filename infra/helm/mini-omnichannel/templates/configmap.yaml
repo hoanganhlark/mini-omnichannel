@@ -1,0 +1,17 @@
+{{- range $appName, $app := .Values.applications }}
+{{- if $app.env }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $appName }}-config
+  namespace: {{ include "mini-omnichannel.namespace" $ }}
+  labels:
+    {{- include "mini-omnichannel.labels" $ | nindent 4 }}
+    {{- include "mini-omnichannel.appLabels" (dict "root" $ "appName" $appName) | nindent 4 }}
+data:
+  {{- range $key, $value := $app.env }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}

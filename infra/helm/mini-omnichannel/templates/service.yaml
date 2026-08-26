@@ -1,0 +1,21 @@
+{{- range $appName, $app := .Values.applications }}
+{{- $service := mergeOverwrite (deepCopy $.Values.defaults.service) (default dict $app.service) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $appName }}
+  namespace: {{ include "mini-omnichannel.namespace" $ }}
+  labels:
+    {{- include "mini-omnichannel.labels" $ | nindent 4 }}
+    {{- include "mini-omnichannel.appLabels" (dict "root" $ "appName" $appName) | nindent 4 }}
+spec:
+  type: {{ $service.type }}
+  selector:
+    app.kubernetes.io/component: {{ $appName }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    - name: http
+      port: {{ required (printf "applications.%s.service.port is required" $appName) $service.port }}
+      targetPort: http
+{{- end }}

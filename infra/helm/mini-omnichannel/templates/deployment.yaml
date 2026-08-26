@@ -1,0 +1,64 @@
+{{- range $appName, $app := .Values.applications }}
+{{- $image := mergeOverwrite (deepCopy $.Values.defaults.image) (default dict $app.image) }}
+{{- $resources := mergeOverwrite (deepCopy $.Values.defaults.resources) (default dict $app.resources) }}
+{{- $readinessProbe := mergeOverwrite (deepCopy $.Values.defaults.probes.readiness) (default dict $app.readinessProbe) }}
+{{- $livenessProbe := mergeOverwrite (deepCopy $.Values.defaults.probes.liveness) (default dict $app.livenessProbe) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $appName }}
+  namespace: {{ include "mini-omnichannel.namespace" $ }}
+  labels:
+    {{- include "mini-omnichannel.labels" $ | nindent 4 }}
+    {{- include "mini-omnichannel.appLabels" (dict "root" $ "appName" $appName) | nindent 4 }}
+spec:
+  replicas: {{ default $.Values.defaults.replicaCount $app.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: {{ $appName }}
+      app.kubernetes.io/instance: {{ $.Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "mini-omnichannel.labels" $ | nindent 8 }}
+        {{- include "mini-omnichannel.appLabels" (dict "root" $ "appName" $appName) | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ $appName }}
+          image: {{ required (printf "applications.%s.image.repository is required" $appName) $image.repository }}:{{ required (printf "applications.%s.image.tag is required" $appName) $image.tag }}
+          imagePullPolicy: {{ $image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ required (printf "applications.%s.containerPort is required" $appName) $app.containerPort }}
+          envFrom:
+            {{- if $app.env }}
+            - configMapRef:
+                name: {{ $appName }}-config
+            {{- end }}
+            {{- if $app.existingSecret }}
+            - secretRef:
+                name: {{ $app.existingSecret }}
+            {{- else if $app.secretEnv }}
+            - secretRef:
+                name: {{ $appName }}-secret
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: {{ $readinessProbe.path }}
+              port: http
+            initialDelaySeconds: {{ $readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ $readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ $readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ $readinessProbe.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: {{ $livenessProbe.path }}
+              port: http
+            initialDelaySeconds: {{ $livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ $livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ $livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ $livenessProbe.failureThreshold }}
+          resources:
+            {{- toYaml $resources | nindent 12 }}
+{{- end }}
