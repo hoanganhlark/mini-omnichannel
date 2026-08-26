@@ -46,9 +46,9 @@ When an order is created, confirmed, rejected, or cancelled, the corresponding E
 ## Open Questions
 **Question 1: How should Elasticsearch stay synchronized with PostgreSQL?**
 - **Options:**
-  - A. Index directly from `OrderService` after each successful order write.
+  - A. Publish an application event from `OrderService` and index after the database transaction commits.
   - B. Publish order events and index asynchronously from a dedicated consumer.
-- **Recommended:** Option A because this project is small and the first implementation should stay simple. A later async projection can reuse the same `OrderSearchService#index` method.
+- **Recommended:** Option A because this keeps the implementation inside `order-service` for now while still demonstrating a production-minded transaction boundary. A later separate search microservice can consume Kafka events and reuse the same document model.
 
 **Question 2: What should happen if Elasticsearch indexing fails during order creation or status update?**
 - **Options:**
@@ -148,6 +148,8 @@ public class OrderSearchService {
 ## Recommended Approach
 Use Elasticsearch as a denormalized read model for order search and keep PostgreSQL as the write model and source of truth.
 
-The first implementation should add direct indexing from `OrderService` after successful persistence and state transitions. This keeps the feature easy to understand and matches the current project size. The search document should contain only fields needed for listing and filtering, especially `orderNumber`, `status`, `totalAmount`, `cancellationRequested`, `productCodes`, `createdAt`, and `updatedAt`.
+The first implementation should publish an in-process application event from `OrderService` after successful persistence and state transitions. `OrderSearchSyncService` should handle that event after the PostgreSQL transaction commits and update Elasticsearch. This keeps the feature easy to understand, avoids a separate microservice for now, and prevents indexing data that later rolls back.
+
+The search document should contain only fields needed for listing and filtering, especially `orderNumber`, `status`, `totalAmount`, `cancellationRequested`, `productCodes`, `createdAt`, and `updatedAt`.
 
 The controller should expose search as a separate collection endpoint rather than overloading exact lookup. Exact lookup remains `GET /api/orders/{orderNumber}` and search becomes `GET /api/orders/search`.

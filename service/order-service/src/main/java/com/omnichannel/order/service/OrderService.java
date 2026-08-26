@@ -8,6 +8,7 @@ import com.omnichannel.order.entity.OrderStatus;
 import com.omnichannel.common.web.CorrelationIdContext;
 import com.omnichannel.order.entity.ProcessedEvent;
 import com.omnichannel.order.event.OrderEventPublisher;
+import com.omnichannel.order.event.OrderSearchSyncRequestedEvent;
 import com.omnichannel.order.exception.InvalidOrderStateException;
 import com.omnichannel.order.exception.OrderNotFoundException;
 import com.omnichannel.order.repository.OrderRepository;
@@ -16,6 +17,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProcessedEventRepository processedEventRepository;
     private final OrderEventPublisher orderEventPublisher;
+    private final ApplicationEventPublisher applicationEventPublisher;
     private final Counter ordersCreatedCounter;
     private final Counter ordersConfirmedCounter;
     private final Counter ordersRejectedCounter;
@@ -39,11 +42,13 @@ public class OrderService {
             OrderRepository orderRepository,
             ProcessedEventRepository processedEventRepository,
             OrderEventPublisher orderEventPublisher,
+            ApplicationEventPublisher applicationEventPublisher,
             MeterRegistry meterRegistry
     ) {
         this.orderRepository = orderRepository;
         this.processedEventRepository = processedEventRepository;
         this.orderEventPublisher = orderEventPublisher;
+        this.applicationEventPublisher = applicationEventPublisher;
         this.ordersCreatedCounter = meterRegistry.counter("orders.created");
         this.ordersConfirmedCounter = meterRegistry.counter("orders.confirmed");
         this.ordersRejectedCounter = meterRegistry.counter("orders.rejected");
@@ -66,6 +71,7 @@ public class OrderService {
                 CorrelationIdContext.getOrCreate(),
                 response.orderNumber()
         );
+        publishOrderSearchSyncRequested(response.orderNumber());
         orderEventPublisher.publishOrderCreated(response);
         return response;
     }
@@ -93,6 +99,7 @@ public class OrderService {
                 orderNumber
         );
         orderEventPublisher.publishOrderConfirmed(orderNumber, CorrelationIdContext.getOrCreate());
+        publishOrderSearchSyncRequested(orderNumber);
         return OrderResponse.from(order);
     }
 
@@ -122,6 +129,7 @@ public class OrderService {
                 orderNumber
         );
         orderEventPublisher.publishOrderRejected(orderNumber, CorrelationIdContext.getOrCreate());
+        publishOrderSearchSyncRequested(orderNumber);
         return OrderResponse.from(order);
     }
 
@@ -143,6 +151,7 @@ public class OrderService {
             OrderResponse response = OrderResponse.from(order);
             if (cancellationRequested) {
                 orderEventPublisher.publishOrderCancellationRequested(response);
+                publishOrderSearchSyncRequested(orderNumber);
             }
             return response;
         } catch (IllegalStateException exception) {
@@ -163,6 +172,7 @@ public class OrderService {
             throw new InvalidOrderStateException(exception.getMessage());
         }
         orderEventPublisher.publishOrderCancelled(orderNumber, CorrelationIdContext.getOrCreate());
+        publishOrderSearchSyncRequested(orderNumber);
         return true;
     }
 
@@ -188,5 +198,9 @@ public class OrderService {
         } catch (DataIntegrityViolationException exception) {
             return false;
         }
+    }
+
+    private void publishOrderSearchSyncRequested(String orderNumber) {
+        applicationEventPublisher.publishEvent(new OrderSearchSyncRequestedEvent(orderNumber));
     }
 }

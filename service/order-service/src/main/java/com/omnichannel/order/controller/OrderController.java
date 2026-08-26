@@ -2,10 +2,15 @@ package com.omnichannel.order.controller;
 
 import com.omnichannel.order.dto.CreateOrderRequest;
 import com.omnichannel.order.dto.OrderResponse;
+import com.omnichannel.order.dto.OrderSearchRequest;
+import com.omnichannel.order.dto.OrderSearchResponse;
 import com.omnichannel.order.service.OrderService;
+import com.omnichannel.order.service.OrderSearchService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,9 +24,11 @@ import java.net.URI;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderSearchService orderSearchService;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, OrderSearchService orderSearchService) {
         this.orderService = orderService;
+        this.orderSearchService = orderSearchService;
     }
 
     @PostMapping
@@ -30,6 +37,11 @@ public class OrderController {
         return ResponseEntity
                 .created(URI.create("/api/orders/" + response.orderNumber()))
                 .body(response);
+    }
+
+    @GetMapping("/search")
+    ResponseEntity<Page<OrderSearchResponse>> search(@Valid @ModelAttribute OrderSearchRequest request) {
+        return ResponseEntity.ok(orderSearchService.search(request));
     }
 
     @GetMapping("/{orderNumber}")

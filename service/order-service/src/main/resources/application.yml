@@ -19,6 +19,8 @@ spring:
         spring.json.trusted.packages: com.omnichannel.*
         spring.json.use.type.headers: false
         spring.json.value.default.type: com.omnichannel.common.kafka.EventEnvelope
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
   security:
     oauth2:
       resourceserver:

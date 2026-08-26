@@ -1,7 +1,7 @@
 # Task
 
-- [ ] Check existing code convention
-- [ ] Check reusable methods/classes
-- [ ] Confirm unclear requirements
-- [ ] Implement changes
-- [ ] Review code quality
+- [x] Check existing code convention
+- [x] Check reusable methods/classes
+- [x] Confirm unclear requirements
+- [x] Implement changes
+- [x] Review code quality
