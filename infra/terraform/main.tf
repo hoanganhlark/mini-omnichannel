@@ -164,10 +164,10 @@ resource "aws_security_group" "rds" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "PostgreSQL from EKS workloads."
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
+    description = "PostgreSQL from EKS workloads."
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
     security_groups = [
       aws_security_group.eks.id,
       aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
@@ -185,10 +185,10 @@ resource "aws_security_group" "msk" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "Kafka plaintext broker traffic from EKS workloads."
-    from_port       = 9092
-    to_port         = 9092
-    protocol        = "tcp"
+    description = "Kafka plaintext broker traffic from EKS workloads."
+    from_port   = 9092
+    to_port     = 9092
+    protocol    = "tcp"
     security_groups = [
       aws_security_group.eks.id,
       aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
@@ -206,10 +206,10 @@ resource "aws_security_group" "elasticache" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "Redis from EKS workloads."
-    from_port       = 6379
-    to_port         = 6379
-    protocol        = "tcp"
+    description = "Redis from EKS workloads."
+    from_port   = 6379
+    to_port     = 6379
+    protocol    = "tcp"
     security_groups = [
       aws_security_group.eks.id,
       aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
