@@ -22,6 +22,9 @@ applications:
     containerPort: 8090
     env:
       SPRING_PROFILES_ACTIVE: aws
+      DB_HOST: rds-endpoint.example.amazonaws.com
+      DB_PORT: "5432"
+      DB_NAME: sc-order
       DB_URL: jdbc:postgresql://rds-endpoint.example.amazonaws.com:5432/sc-order
       KAFKA_BOOTSTRAP_SERVERS: b-1.msk.example.amazonaws.com:9092,b-2.msk.example.amazonaws.com:9092
       ELASTICSEARCH_URIS: http://opensearch-endpoint.example.amazonaws.com
@@ -42,6 +45,9 @@ applications:
     containerPort: 8091
     env:
       SPRING_PROFILES_ACTIVE: aws
+      DB_HOST: rds-endpoint.example.amazonaws.com
+      DB_PORT: "5432"
+      DB_NAME: sc-stock
       DB_URL: jdbc:postgresql://rds-endpoint.example.amazonaws.com:5432/sc-stock
       KAFKA_BOOTSTRAP_SERVERS: b-1.msk.example.amazonaws.com:9092,b-2.msk.example.amazonaws.com:9092
       REDIS_HOST: elasticache-endpoint.example.cache.amazonaws.com
@@ -62,6 +68,9 @@ applications:
     containerPort: 8092
     env:
       SPRING_PROFILES_ACTIVE: aws
+      DB_HOST: rds-endpoint.example.amazonaws.com
+      DB_PORT: "5432"
+      DB_NAME: sc-notification
       DB_URL: jdbc:postgresql://rds-endpoint.example.amazonaws.com:5432/sc-notification
       KAFKA_BOOTSTRAP_SERVERS: b-1.msk.example.amazonaws.com:9092,b-2.msk.example.amazonaws.com:9092
       JWT_ISSUER_URI: https://issuer.example.com/realms/mini-omnichannel
@@ -70,3 +79,23 @@ applications:
       MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
       JAVA_OPTS: -XX:MaxRAMPercentage=75.0
     existingSecret: notification-service-db-secret
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /actuator/health/readiness
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+  hosts:
+    - host: ""
+      paths:
+        - path: /api/orders
+          pathType: Prefix
+          serviceName: order-service
+          servicePort: 8090
+        - path: /actuator/health
+          pathType: Prefix
+          serviceName: order-service
+          servicePort: 8090

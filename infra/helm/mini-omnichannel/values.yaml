@@ -28,3 +28,9 @@ defaults:
       memory: 1Gi
 
 applications: {}
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []

@@ -65,3 +65,65 @@ kubectl get namespace omnichannel
 ```
 
 When finished with the exercise, scale down or destroy the cluster to avoid ongoing EKS and EC2 charges.
+
+## Phase 26 RDS PostgreSQL
+
+Terraform creates one private PostgreSQL RDS instance in the private subnets. It is not publicly accessible and only accepts PostgreSQL traffic from the EKS workload security group.
+
+Provide the master password outside Git:
+
+```powershell
+$env:TF_VAR_rds_master_password = "<password>"
+terraform -chdir=infra/terraform apply
+```
+
+RDS creates the bootstrap database from `rds_database_name`. For the service databases, connect from inside the VPC or a temporary admin path and run:
+
+```powershell
+psql -h $(terraform -chdir=infra/terraform output -raw rds_endpoint) -U omniadmin -d miniomnichannel -f docs/setup/aws-create-service-databases.sql
+```
+
+The application Helm values use separate database names:
+
+- `sc-order`
+- `sc-stock`
+- `sc-notification`
+
+## Phase 27 MSK
+
+Terraform creates a minimal two-broker MSK cluster in private subnets. The cluster uses plaintext broker endpoints because the current Spring Boot services are configured for simple learning connectivity.
+
+Use this output for `KAFKA_BOOTSTRAP_SERVERS`:
+
+```powershell
+terraform -chdir=infra/terraform output -raw msk_bootstrap_brokers
+```
+
+After deploying the services, create an order and verify the Kafka flow through application logs:
+
+```powershell
+kubectl -n omnichannel logs deploy/order-service
+kubectl -n omnichannel logs deploy/stock-service
+kubectl -n omnichannel logs deploy/notification-service
+```
+
+## Phase 28 ElastiCache
+
+Terraform creates a single-node private Redis replication group. Use these outputs for the stock-service Redis configuration:
+
+```powershell
+terraform -chdir=infra/terraform output -raw redis_primary_endpoint
+terraform -chdir=infra/terraform output -raw redis_port
+```
+
+## Phases 29-30 Deploy and External Access
+
+Update `infra/helm/mini-omnichannel/values-aws.yaml` with the Terraform outputs, pushed ECR image tags, and identity provider URLs. Then deploy:
+
+```powershell
+helm upgrade --install mini-omnichannel infra/helm/mini-omnichannel -f infra/helm/mini-omnichannel/values-aws.yaml --namespace omnichannel
+kubectl -n omnichannel get pods
+kubectl -n omnichannel get ingress
+```
+
+The AWS values expose only `order-service` through an ALB ingress. Use the assigned ingress hostname to test `POST /api/orders` from your computer.

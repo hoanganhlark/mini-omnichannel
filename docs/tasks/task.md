@@ -18,3 +18,17 @@
 - [x] Implement PHASE 25.2 - Worker Nodes
 - [x] Document PHASE 25.3 - Configure kubectl
 - [x] Implement PHASE 25.4 - Create Namespace
+- [x] Implement PHASE 26.1 - Create RDS
+- [x] Implement PHASE 26.2 - Private Database
+- [x] Document PHASE 26.3 - Service Databases
+- [x] Implement PHASE 26.4 - Kubernetes DB Configuration
+- [x] Implement PHASE 27.1 - Create MSK
+- [x] Implement PHASE 27.2 - Replace Local Kafka Configuration
+- [x] Document PHASE 27.3 - Verify Kafka Flow in AWS
+- [x] Implement PHASE 28.1 - Create Redis
+- [x] Implement PHASE 28.2 - Replace Local Redis Configuration
+- [x] Implement PHASE 29.1 - Order Service Deployment
+- [x] Implement PHASE 29.2 - Stock Service Deployment
+- [x] Implement PHASE 29.3 - Notification Service Deployment
+- [x] Implement PHASE 30.1 - Kubernetes Ingress / AWS Load Balancer
+- [x] Document PHASE 30.2 - Test Public Endpoint

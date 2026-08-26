@@ -96,3 +96,75 @@ variable "eks_node_max_size" {
   type        = number
   default     = 2
 }
+
+variable "rds_engine_version" {
+  description = "PostgreSQL engine version for the learning RDS instance."
+  type        = string
+  default     = "16.4"
+}
+
+variable "rds_instance_class" {
+  description = "Small RDS instance class for temporary learning use."
+  type        = string
+  default     = "db.t4g.micro"
+}
+
+variable "rds_allocated_storage" {
+  description = "Initial allocated storage in GiB for PostgreSQL."
+  type        = number
+  default     = 20
+}
+
+variable "rds_max_allocated_storage" {
+  description = "Storage autoscaling cap in GiB for PostgreSQL."
+  type        = number
+  default     = 25
+}
+
+variable "rds_database_name" {
+  description = "Initial PostgreSQL database created by RDS. Service databases are created separately from this bootstrap database."
+  type        = string
+  default     = "miniomnichannel"
+}
+
+variable "rds_master_username" {
+  description = "Master username for the learning RDS instance."
+  type        = string
+  default     = "omniadmin"
+}
+
+variable "rds_master_password" {
+  description = "Master password for the learning RDS instance. Provide through terraform.tfvars or TF_VAR_rds_master_password; do not commit it."
+  type        = string
+  sensitive   = true
+}
+
+variable "msk_kafka_version" {
+  description = "Kafka version for the learning MSK cluster."
+  type        = string
+  default     = "3.6.0"
+}
+
+variable "msk_broker_instance_type" {
+  description = "Small broker instance type for the learning MSK cluster."
+  type        = string
+  default     = "kafka.t3.small"
+}
+
+variable "msk_broker_volume_size" {
+  description = "EBS volume size in GiB for each MSK broker."
+  type        = number
+  default     = 20
+}
+
+variable "redis_engine_version" {
+  description = "Redis engine version for ElastiCache."
+  type        = string
+  default     = "7.1"
+}
+
+variable "redis_node_type" {
+  description = "Small cache node type for temporary learning use."
+  type        = string
+  default     = "cache.t4g.micro"
+}

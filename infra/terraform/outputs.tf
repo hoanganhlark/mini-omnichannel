@@ -59,3 +59,33 @@ output "eks_node_group_name" {
   description = "Name of the single managed EKS node group."
   value       = aws_eks_node_group.main.node_group_name
 }
+
+output "rds_endpoint" {
+  description = "Private RDS PostgreSQL hostname."
+  value       = aws_db_instance.postgres.address
+}
+
+output "rds_port" {
+  description = "Private RDS PostgreSQL port."
+  value       = aws_db_instance.postgres.port
+}
+
+output "rds_database_name" {
+  description = "Bootstrap database name created by RDS."
+  value       = aws_db_instance.postgres.db_name
+}
+
+output "msk_bootstrap_brokers" {
+  description = "Plaintext MSK bootstrap broker list for KAFKA_BOOTSTRAP_SERVERS."
+  value       = aws_msk_cluster.main.bootstrap_brokers
+}
+
+output "redis_primary_endpoint" {
+  description = "Private ElastiCache Redis primary endpoint hostname."
+  value       = aws_elasticache_replication_group.redis.primary_endpoint_address
+}
+
+output "redis_port" {
+  description = "Private ElastiCache Redis port."
+  value       = aws_elasticache_replication_group.redis.port
+}
