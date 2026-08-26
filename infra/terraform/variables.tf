@@ -60,3 +60,9 @@ variable "enable_nat_gateway" {
   type        = bool
   default     = false
 }
+
+variable "ecr_force_delete" {
+  description = "Allow Terraform destroy to delete ECR repositories that still contain images in this learning environment."
+  type        = bool
+  default     = true
+}

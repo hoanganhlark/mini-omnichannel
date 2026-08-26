@@ -12,3 +12,5 @@
 - [x] Implement PHASE 23.3 - Internet Gateway
 - [x] Implement PHASE 23.4 - NAT Strategy
 - [x] Implement PHASE 23.5 - Security Groups
+- [x] Implement PHASE 24.1 - Create Repositories
+- [x] Document PHASE 24.2 - Push Images

@@ -37,3 +37,10 @@ output "security_group_ids" {
     elasticache = aws_security_group.elasticache.id
   }
 }
+
+output "ecr_repository_urls" {
+  description = "ECR repository URLs for service image pushes and Helm values."
+  value = {
+    for service, repository in aws_ecr_repository.service : service => repository.repository_url
+  }
+}
