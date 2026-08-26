@@ -40,6 +40,8 @@ build/
 
 # Terraform
 **/.terraform/
+terraform.tfvars
+*.auto.tfvars
 *.tfstate
 *.tfstate.*
 *.tfplan
