@@ -9,8 +9,8 @@ data:
   KAFKA_BOOTSTRAP_SERVERS: host.docker.internal:9093
   REDIS_HOST: host.docker.internal
   REDIS_PORT: "6379"
-  JWT_ISSUER_URI: http://host.docker.internal:8088/realms/mini-omnichannel
+  JWT_ISSUER_URI: http://localhost:8088/realms/mini-omnichannel
   JWT_JWK_SET_URI: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/certs
-  JWT_TOKEN_URL: http://host.docker.internal:8088/realms/mini-omnichannel/protocol/openid-connect/token
+  JWT_TOKEN_URL: http://localhost:8088/realms/mini-omnichannel/protocol/openid-connect/token
   MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
   JAVA_OPTS: -XX:MaxRAMPercentage=75.0
