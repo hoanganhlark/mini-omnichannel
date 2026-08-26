@@ -1,5 +1,6 @@
-package com.omnichannel.order.service;
+package com.omnichannel.order.runner;
 
+import com.omnichannel.order.service.OrderSearchSyncService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
