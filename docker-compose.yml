@@ -3,7 +3,7 @@ services:
     image: nginx:1.27-alpine
     container_name: mini-omnichannel-nginx
     ports:
-      - "8083:80"
+      - "8080:80"
     volumes:
       - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
@@ -26,7 +26,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       ELASTICSEARCH_URIS: http://elasticsearch:9200
       STOCK_SERVICE_URL: http://stock-service:8091
-      JWT_ISSUER_URI: http://localhost:8083/realms/mini-omnichannel
+      JWT_ISSUER_URI: http://localhost:8080/realms/mini-omnichannel
       JWT_JWK_SET_URI: http://keycloak:8080/realms/mini-omnichannel/protocol/openid-connect/certs
       JWT_TOKEN_URL: /auth/realms/mini-omnichannel/protocol/openid-connect/token
       JAVA_OPTS: -XX:MaxRAMPercentage=75.0
@@ -59,7 +59,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      JWT_ISSUER_URI: http://localhost:8083/realms/mini-omnichannel
+      JWT_ISSUER_URI: http://localhost:8080/realms/mini-omnichannel
       JWT_JWK_SET_URI: http://keycloak:8080/realms/mini-omnichannel/protocol/openid-connect/certs
       JWT_TOKEN_URL: /auth/realms/mini-omnichannel/protocol/openid-connect/token
       JAVA_OPTS: -XX:MaxRAMPercentage=75.0
@@ -90,7 +90,7 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-      JWT_ISSUER_URI: http://localhost:8083/realms/mini-omnichannel
+      JWT_ISSUER_URI: http://localhost:8080/realms/mini-omnichannel
       JWT_JWK_SET_URI: http://keycloak:8080/realms/mini-omnichannel/protocol/openid-connect/certs
       JWT_TOKEN_URL: /auth/realms/mini-omnichannel/protocol/openid-connect/token
       JAVA_OPTS: -XX:MaxRAMPercentage=75.0

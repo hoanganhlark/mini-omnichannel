@@ -39,7 +39,7 @@ variable "allowed_ssh_cidr" {
 }
 
 variable "allowed_app_cidr" {
-  description = "CIDR block allowed to reach the public app gateway on port 8083."
+  description = "CIDR block allowed to reach the public app gateway on port 8080."
   type        = string
 }
 

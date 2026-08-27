@@ -61,7 +61,7 @@ Internet
   -> EC2 Elastic IP
   -> Security Group
   -> Docker Compose
-     -> nginx :8083
+     -> nginx :8080
         -> order-service :8090
         -> stock-service :8091
         -> notification-service :8092
@@ -75,13 +75,13 @@ Internet
 Public entrypoint:
 
 ```text
-http://EC2_PUBLIC_IP:8083
+http://EC2_PUBLIC_IP:8080
 ```
 
 Health endpoint:
 
 ```text
-http://EC2_PUBLIC_IP:8083/health
+http://EC2_PUBLIC_IP:8080/health
 ```
 
 ## Responsibility Split
@@ -132,7 +132,7 @@ Inbound rules:
 
 ```text
 22     from your IP only
-8083   from your IP for testing, optionally public later
+8080   from your IP for testing, optionally public later
 80     optional later, for standard HTTP
 443    optional later, for HTTPS
 ```
@@ -309,7 +309,7 @@ on push to main
 7. Pull latest changes
 8. Run docker compose up -d --build
 9. Remove unused Docker build cache/images if needed
-10. Check http://localhost:8083/health
+10. Check http://localhost:8080/health
 ```
 
 Recommended first validation command:
@@ -406,13 +406,13 @@ Verify:
 
 ```bash
 docker compose ps
-curl http://localhost:8083/health
+curl http://localhost:8080/health
 ```
 
 From local machine:
 
 ```bash
-curl http://<EC2_PUBLIC_IP>:8083/health
+curl http://<EC2_PUBLIC_IP>:8080/health
 ```
 
 ## Phase 3: GitHub Actions Deployment
@@ -427,7 +427,7 @@ Verify:
 
 - GitHub Actions workflow succeeds
 - EC2 containers are running
-- `http://EC2_PUBLIC_IP:8083/health` returns `UP`
+- `http://EC2_PUBLIC_IP:8080/health` returns `UP`
 
 ## Phase 4: Hardening
 
@@ -435,7 +435,7 @@ After the first deployment works:
 
 - Add `docker-compose.prod.yml`
 - Move runtime secrets into EC2 `.env`
-- Restrict `8083` to required CIDR or place behind HTTPS
+- Restrict `8080` to required CIDR or place behind HTTPS
 - Add Route53 DNS
 - Add Nginx or reverse proxy TLS termination
 - Add backup plan for PostgreSQL volume
@@ -473,7 +473,7 @@ Complete these first:
 1. Add infra/terraform-ec2
 2. Create EC2 with Docker installed
 3. Manually run docker compose up -d --build
-4. Confirm http://EC2_PUBLIC_IP:8083/health works
+4. Confirm http://EC2_PUBLIC_IP:8080/health works
 5. Add GitHub Actions SSH deploy
 ```
 

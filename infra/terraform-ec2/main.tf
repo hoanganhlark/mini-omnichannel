@@ -59,8 +59,8 @@ resource "aws_security_group" "compose_host" {
 
   ingress {
     description = "Nginx application gateway"
-    from_port   = 8083
-    to_port     = 8083
+    from_port   = 8080
+    to_port     = 8080
     protocol    = "tcp"
     cidr_blocks = [var.allowed_app_cidr]
   }

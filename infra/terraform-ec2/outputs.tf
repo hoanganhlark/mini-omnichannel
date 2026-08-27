@@ -15,12 +15,12 @@ output "ssh_command" {
 
 output "app_url" {
   description = "Public application gateway URL."
-  value       = "http://${aws_eip.compose_host.public_ip}:8083"
+  value       = "http://${aws_eip.compose_host.public_ip}:8080"
 }
 
 output "health_url" {
   description = "Public gateway health check URL."
-  value       = "http://${aws_eip.compose_host.public_ip}:8083/health"
+  value       = "http://${aws_eip.compose_host.public_ip}:8080/health"
 }
 
 output "deploy_path" {
