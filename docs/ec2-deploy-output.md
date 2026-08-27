@@ -1,0 +1,6 @@
+app_url = "http://18.138.190.10:8080"
+deploy_path = "/opt/mini-omnichannel"
+ec2_public_dns = "ec2-18-138-190-10.ap-southeast-1.compute.amazonaws.com"
+ec2_public_ip = "18.138.190.10"
+health_url = "http://18.138.190.10:8080/health"
+ssh_command = "ssh ubuntu@18.138.190.10"
