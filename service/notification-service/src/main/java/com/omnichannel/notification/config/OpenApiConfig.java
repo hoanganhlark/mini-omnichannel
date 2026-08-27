@@ -13,7 +13,10 @@ public class OpenApiConfig {
     private static final String API_VERSION = "v1";
 
     @Bean
-    OpenAPI openAPI(@Value("${app.security.oauth2.token-url}") String tokenUrl) {
-        return OpenApiSecurity.oauth2PasswordBearer(API_TITLE, API_VERSION, tokenUrl);
+    OpenAPI openAPI(
+            @Value("${app.security.oauth2.token-url}") String tokenUrl,
+            @Value("${app.openapi.server-url:}") String serverUrl
+    ) {
+        return OpenApiSecurity.oauth2PasswordBearer(API_TITLE, API_VERSION, tokenUrl, serverUrl);
     }
 }

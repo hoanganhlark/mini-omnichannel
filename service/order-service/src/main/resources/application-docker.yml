@@ -15,6 +15,14 @@ spring:
           jwk-set-uri: ${JWT_JWK_SET_URI}
 
 app:
+  openapi:
+    server-url: /orders
   security:
     oauth2:
       token-url: ${JWT_TOKEN_URL}
+
+springdoc:
+  swagger-ui:
+    config-url: /orders/v3/api-docs/swagger-config
+    url: /orders/v3/api-docs
+    oauth2-redirect-url: /orders/swagger-ui/oauth2-redirect.html

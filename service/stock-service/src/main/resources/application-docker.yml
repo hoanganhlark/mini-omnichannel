@@ -17,6 +17,14 @@ spring:
           jwk-set-uri: ${JWT_JWK_SET_URI}
 
 app:
+  openapi:
+    server-url: /stocks
   security:
     oauth2:
       token-url: ${JWT_TOKEN_URL}
+
+springdoc:
+  swagger-ui:
+    config-url: /stocks/v3/api-docs/swagger-config
+    url: /stocks/v3/api-docs
+    oauth2-redirect-url: /stocks/swagger-ui/oauth2-redirect.html
