@@ -3,9 +3,6 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/mini-omnichannel.iml" filepath="$PROJECT_DIR$/.idea/mini-omnichannel.iml" />
-      <module fileurl="file://$PROJECT_DIR$/service/notification-service/notification.iml" filepath="$PROJECT_DIR$/service/notification-service/notification.iml" />
-      <module fileurl="file://$PROJECT_DIR$/service/order-service/order.iml" filepath="$PROJECT_DIR$/service/order-service/order.iml" />
-      <module fileurl="file://$PROJECT_DIR$/service/stock-service/stock.iml" filepath="$PROJECT_DIR$/service/stock-service/stock.iml" />
     </modules>
   </component>
 </project>
