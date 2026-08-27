@@ -23,6 +23,24 @@ output "health_url" {
   value       = "http://${aws_eip.compose_host.public_ip}:8080/health"
 }
 
+output "public_auth_issuer_uri" {
+  description = "Public Keycloak issuer URI to use as JWT_ISSUER_URI for the EC2 Docker Compose deployment."
+  value       = "http://${aws_eip.compose_host.public_ip}:8080/auth/realms/mini-omnichannel"
+}
+
+output "public_auth_token_url" {
+  description = "Public Keycloak token endpoint URL exposed through the EC2 application gateway."
+  value       = "http://${aws_eip.compose_host.public_ip}:8080/auth/realms/mini-omnichannel/protocol/openid-connect/token"
+}
+
+output "compose_env" {
+  description = "Environment values to write to the EC2 deployment .env file before restarting Docker Compose."
+  value       = <<-EOT
+    JWT_ISSUER_URI=http://${aws_eip.compose_host.public_ip}:8080/auth/realms/mini-omnichannel
+    JWT_TOKEN_URL=/auth/realms/mini-omnichannel/protocol/openid-connect/token
+  EOT
+}
+
 output "deploy_path" {
   description = "Deployment directory prepared on the EC2 instance."
   value       = var.deploy_path

@@ -230,6 +230,9 @@ ec2_public_dns
 ssh_command
 app_url
 health_url
+public_auth_issuer_uri
+public_auth_token_url
+compose_env
 deploy_path
 ```
 
@@ -353,6 +356,21 @@ KEYCLOAK_ADMIN_PASSWORD=...
 ```
 
 Do not commit production `.env` files.
+
+For the EC2 Docker Compose deployment, write the Terraform-generated public auth values into the deployment `.env` file:
+
+```bash
+terraform -chdir=infra/terraform-ec2 output -raw compose_env
+```
+
+Example `.env` entries:
+
+```text
+JWT_ISSUER_URI=http://EC2_PUBLIC_IP:8080/auth/realms/mini-omnichannel
+JWT_TOKEN_URL=/auth/realms/mini-omnichannel/protocol/openid-connect/token
+```
+
+`JWT_ISSUER_URI` must exactly match the `iss` claim in tokens issued by Keycloak.
 
 ## Deployment Phases
 
