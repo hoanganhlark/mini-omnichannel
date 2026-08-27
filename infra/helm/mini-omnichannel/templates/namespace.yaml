@@ -1,4 +1,4 @@
-{{- if .Values.namespaceOverride }}
+{{- if and .Values.namespace.create .Values.namespaceOverride }}
 apiVersion: v1
 kind: Namespace
 metadata:

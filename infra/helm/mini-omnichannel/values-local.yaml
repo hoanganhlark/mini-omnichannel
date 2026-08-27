@@ -67,3 +67,41 @@ applications:
     secretEnv:
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations: {}
+  hosts:
+    - host: mini-omnichannel.local
+      paths:
+        - path: /api/orders
+          pathType: Prefix
+          serviceName: order-service
+          servicePort: 8090
+        - path: /api/stocks
+          pathType: Prefix
+          serviceName: stock-service
+          servicePort: 8091
+        - path: /api/notifications
+          pathType: Prefix
+          serviceName: notification-service
+          servicePort: 8092
+    - host: order.mini-omnichannel.local
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: order-service
+          servicePort: 8090
+    - host: stock.mini-omnichannel.local
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: stock-service
+          servicePort: 8091
+    - host: notification.mini-omnichannel.local
+      paths:
+        - path: /
+          pathType: Prefix
+          serviceName: notification-service
+          servicePort: 8092

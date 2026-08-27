@@ -1,3 +1,6 @@
+namespace:
+  create: false
+
 namespaceOverride: ""
 
 defaults:
